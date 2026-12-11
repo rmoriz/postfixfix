@@ -83,7 +83,10 @@ Spamhaus for `dnsbl_*`.
 3. Make golden comparisons locale-independent instead of quarantining them.
 4. Move configuration-dependent tests (`sqlite`, `USE_TLS`, TLS fixtures) from
    `known-issues.tsv` to `requires` probes.
-5. Migrate the remaining unit programs to `ptest`, easiest first:
+5. Migrate the remaining unit programs to `ptest`. Already migrated:
+   `util/hash_fnv_test.c`, `util/hex_code.c`, `global/nbdb_redirect_test.c`,
+   `nbdb_reindexd/nbdb_process_test.c`, plus `testing/ptest_test.c` itself.
+   Easiest first for the rest:
    `src/util/{hex_code_test,binhash_test,htable_test,base32_code_test,timecmp_test}`,
    then `src/global`, then the hard ones last — `src/global/haproxy_srvr_test.c`
    (70 runtime-generated cases, in-place table mutation) and

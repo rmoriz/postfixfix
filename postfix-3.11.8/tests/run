@@ -138,6 +138,10 @@ sub read_config {
     my (%cfg);
     my $t = slurp("$ROOT/conf/makedefs.out");
     $cfg{shared} = ($t && $t =~ /-DUSE_DYNAMIC_LIBS/) ? 1 : 0;
+    if ($t and $t =~ /^SHLIB_ENV\s*=\s*([A-Za-z_]+)=(\S+)/m) {
+	$cfg{shlib_var} = $1;
+	$cfg{shlib_val} = $2;
+    }
     if ($t and $t =~ /^DEFINED_MAP_TYPES\s*=\s*(.*)$/m) {
 	$cfg{maps} = {map { $_ => 1 } split(/\s+/, $1)};
     } else {
@@ -241,6 +245,14 @@ sub run_target {
 	$ENV{PATH} = "$BLESSDIR:$ENV{PATH}" if $OPT{bless};
 	$ENV{PTEST_BLESS} = 1 if $OPT{bless};
 	$ENV{NORANDOMIZE} = 1;
+	# Some recipes run a shared-library binary without $(SHLIB_ENV).  Supply
+	# the same search path the Makefiles would, so the test measures the code
+	# instead of the loader.
+	if ($cfg->{shlib_var}) {
+	    $ENV{$cfg->{shlib_var}} = $cfg->{shlib_val};
+	    $ENV{LD_LIBRARY_PATH} = $cfg->{shlib_val};
+	    $ENV{DYLD_LIBRARY_PATH} = $cfg->{shlib_val};
+	}
 	exec('make', '-s', $t->{target}) or POSIX::_exit(127);
     }
     my $deadline = $start + $OPT{timeout};
