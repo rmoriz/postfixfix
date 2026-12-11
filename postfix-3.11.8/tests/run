@@ -1,0 +1,600 @@
+#!/usr/bin/perl
+#
+# run - TAP test runner for the Postfix tree.
+#
+# Runs every leaf target listed in tests/manifest.tsv, one make invocation per
+# target, in a process group with a timeout, one directory at a time (recipes
+# share scratch filenames such as "junk" and "*.tmp"), several directories in
+# parallel.  Results go to TAP on stdout, a summary on stderr, and optionally
+# JUnit XML.  See tests/README.md and tests/known-issues.tsv.
+#
+use strict;
+use warnings;
+use Getopt::Long qw(GetOptions);
+Getopt::Long::Configure(qw(bundling));
+use Cwd qw(abs_path);
+use File::Basename qw(dirname);
+use File::Path qw(make_path);
+use Time::HiRes qw(time sleep);
+use POSIX qw(:sys_wait_h setsid WIFEXITED WEXITSTATUS WIFSIGNALED WTERMSIG
+	     SIGTERM SIGKILL SIGINT);
+
+my $SELF = abs_path($0);
+my $ROOT = dirname(dirname($SELF));
+my $TESTS = "$ROOT/tests";
+my $RESULTS = "$TESTS/results";
+my $MANIFEST = "$TESTS/manifest.tsv";
+my $OVERRIDES = "$TESTS/overrides.tsv";
+my $KNOWN = "$TESTS/known-issues.tsv";
+my $BLESSDIR = "$TESTS/bless";
+
+my $STARTED = time();
+
+my %OPT = (
+    jobs => 4,
+    timeout => 120,
+    config => 'auto',
+);
+GetOptions(\%OPT,
+    'list', 'filter=s@', 'jobs|j=i', 'timeout|t=f', 'config=s',
+    'junit=s', 'strict-xpass', 'network', 'bless', 'valgrind',
+    'emit-baseline', 'no-build', 'selftest', 'verbose|v', 'help')
+    or usage(2);
+usage(0) if $OPT{help};
+$OPT{jobs} = 1 if $OPT{jobs} < 1;
+my @PATTERNS = (@{$OPT{filter} || []}, @ARGV);
+
+# Self-test for the failure classifier: fork real children that exit or die by
+# signal and check what the runner would report for them.
+if ($OPT{selftest}) {
+    my @cases = (
+	['exit 0', sub { exit 0 }, 'pass', ''],
+	['exit 1', sub { exit 1 }, 'fail', 'make failed (exit 1)'],
+	['exit 2', sub { exit 2 }, 'fail', 'make failed (exit 2)'],
+	['exit 127', sub { exit 127 }, 'fail',
+	 'missing dependency or command (exit 127)'],
+	['exit 139', sub { exit 139 }, 'fail', 'crash (SIGSEGV)'],
+	['SIGSEGV', sub { kill('SEGV', $$); sleep 5 }, 'fail', 'crash (SIGSEGV)'],
+	['SIGABRT', sub { kill('ABRT', $$); sleep 5 }, 'fail', 'crash (SIGABRT)'],
+	['timeout', undef, 'fail', 'timeout after 120s'],
+    );
+    my $bad = 0;
+    my $n = 0;
+    print "TAP version 13\n";
+    for my $c (@cases) {
+	my ($label, $code, $want_status, $want_reason) = @$c;
+	my ($got_status, $got_reason);
+	if (!$code) {
+	    ($got_status, $got_reason) = classify(0, 1);
+	} else {
+	    my $pid = fork();
+	    if ($pid == 0) { $code->(); POSIX::_exit(0) }
+	    waitpid($pid, 0);
+	    ($got_status, $got_reason) = classify($?, 0);
+	}
+	my $ok = ($got_status eq $want_status and $got_reason eq $want_reason);
+	$n++;
+	printf "%s %d - %s\n", ($ok ? 'ok' : 'not ok'), $n, $label;
+	printf "#   got '%s'/'%s', want '%s'/'%s'\n", $got_status, $got_reason,
+	    $want_status, $want_reason unless $ok;
+	$bad++ unless $ok;
+    }
+    print "1..$n\n";
+    exit($bad ? 1 : 0);
+}
+
+if ($OPT{bless} and !@PATTERNS) {
+    print STDERR "tests/run: --bless requires --filter or explicit targets\n";
+    exit(2);
+}
+
+sub usage {
+    my ($rc) = @_;
+    print STDERR <<"EOF";
+usage: tests/run [options] [dir/target ...]
+  -j, --jobs N        directories in flight (default 4)
+  -t, --timeout SECS  per-target timeout (default 120)
+      --config        auto|static|shared (default auto)
+      --filter GLOB   select targets (repeatable), e.g. 'src/util/*'
+      --list          print selected targets and exit
+      --junit FILE    write JUnit XML
+      --strict-xpass  fail when a known-broken target starts passing
+      --network       run targets that need live DNS
+      --bless         rewrite golden .ref files for the selected targets
+      --emit-baseline print known-issues.tsv rows for real failures
+      --no-build      skip the make/make update pre-flight
+      --selftest      check the failure classification itself
+EOF
+    exit($rc);
+}
+
+# ---------------------------------------------------------------- utilities
+
+sub glob_to_re {
+    my ($p) = @_;
+    my $re = quotemeta($p);
+    $re =~ s/\\\*/.*/g;
+    $re =~ s/\\\?/./g;
+    return qr/^$re$/;
+}
+
+sub slurp {
+    my ($file) = @_;
+    open(my $fh, '<', $file) or return undef;
+    local $/;
+    my $t = <$fh>;
+    close($fh);
+    return defined($t) ? $t : '';
+}
+
+sub now_os {
+    return ($^O eq 'darwin') ? 'darwin'
+	: ($^O =~ /linux/) ? 'linux'
+	: $^O;
+}
+
+# Read conf/makedefs.out: shared libraries and available map types.
+sub read_config {
+    my (%cfg);
+    my $t = slurp("$ROOT/conf/makedefs.out");
+    $cfg{shared} = ($t && $t =~ /-DUSE_DYNAMIC_LIBS/) ? 1 : 0;
+    if ($t and $t =~ /^DEFINED_MAP_TYPES\s*=\s*(.*)$/m) {
+	$cfg{maps} = {map { $_ => 1 } split(/\s+/, $1)};
+    } else {
+	$cfg{maps} = {};
+    }
+    return \%cfg;
+}
+
+# ---------------------------------------------------------------- manifest
+
+sub read_manifest {
+    open(my $fh, '<', $MANIFEST)
+	or die "$MANIFEST: $! (run tests/mkmanifest)\n";
+    my (@t, $n);
+    $n = 0;
+    while (my $line = <$fh>) {
+	chomp($line);
+	next if $line =~ /^#/ or $line !~ /\S/;
+	my ($dir, $target, $kind, $protocol, $lane, $requires) =
+	    split(/\t/, $line, -1);
+	die "$MANIFEST:$.: want 6 fields\n" unless defined $requires;
+	push(@t, {
+	    n => ++$n, dir => $dir, target => $target, kind => $kind,
+	    protocol => $protocol, lane => $lane, requires => $requires,
+	    key => "$dir/$target", status => 'pass', reason => '', dur => 0,
+	});
+    }
+    close($fh);
+    return @t;
+}
+
+sub read_known_issues {
+    my (@k);
+    my $t = slurp($KNOWN);
+    return () unless defined($t) && $t ne '';
+    for my $line (split(/\n/, $t)) {
+	next if $line =~ /^#/ or $line !~ /\S/;
+	my ($pattern, $platform, $config, $reason, $ref) =
+	    split(/\t/, $line, -1);
+	next unless defined $ref;
+	push(@k, {re => glob_to_re($pattern), platform => $platform,
+		  config => $config, reason => $reason, ref => $ref});
+    }
+    return @k;
+}
+
+# Return the known-issue reason for a target, or undef.
+sub known_issue {
+    my ($t, $cfg, $os, @known) = @_;
+    my $conf = $cfg->{shared} ? 'shared' : 'static';
+    for my $k (@known) {
+	next unless $t->{key} =~ $k->{re};
+	next unless $k->{platform} eq 'any' or $k->{platform} eq $os;
+	next unless $k->{config} eq 'any' or $k->{config} eq $conf;
+	return $k;
+    }
+    return undef;
+}
+
+# ---------------------------------------------------------------- execution
+
+sub probe_failed {
+    my ($t, $cfg) = @_;
+    my $r = $t->{requires};
+    return undef if !defined($r) or $r eq '-' or $r eq '';
+    if ($r eq 'shared') { return $cfg->{shared} ? undef : 'requires shared' }
+    if ($r eq 'network') { return $OPT{network} ? undef : 'requires network' }
+    if ($r eq 'dict') {
+	return (-r '/usr/share/dict/words') ? undef : 'requires /usr/share/dict/words';
+    }
+    if ($r =~ /^(sqlite|lmdb|cdb)$/) {
+	return $cfg->{maps}{$r} ? undef : "requires map type $r";
+    }
+    return undef;
+}
+
+sub signal_name {
+    my ($sig) = @_;
+    my %name = (6 => 'SIGABRT', 8 => 'SIGFPE', 9 => 'SIGKILL', 11 => 'SIGSEGV',
+		13 => 'SIGPIPE', 15 => 'SIGTERM');
+    return $name{$sig} || "signal $sig";
+}
+
+# Run one target; returns (status, reason, seconds).
+sub run_target {
+    my ($t, $cfg) = @_;
+
+    my $log = "$RESULTS/logs/$t->{dir}/$t->{target}.log";
+    make_path(dirname($log));
+    my ($start, $child, $timedout);
+    $start = time;
+    $child = fork();
+    if (!defined $child) {
+	return ('error', "fork failed: $!", 0);
+    }
+    if ($child == 0) {
+	setsid();
+	chdir("$ROOT/$t->{dir}") or POSIX::_exit(127);
+	open(STDOUT, '>', $log) or POSIX::_exit(127);
+	open(STDERR, '>&', \*STDOUT) or POSIX::_exit(127);
+	$ENV{PATH} = "$BLESSDIR:$ENV{PATH}" if $OPT{bless};
+	$ENV{PTEST_BLESS} = 1 if $OPT{bless};
+	$ENV{NORANDOMIZE} = 1;
+	exec('make', '-s', $t->{target}) or POSIX::_exit(127);
+    }
+    my $deadline = $start + $OPT{timeout};
+    my ($reaped, $wstatus);
+    while (1) {
+	my $r = waitpid($child, WNOHANG);
+	if ($r == $child) {
+	    $wstatus = $?;
+	    $reaped = 1;
+	    last;
+	}
+	last if time() >= $deadline;
+	sleep(0.01);
+    }
+    if (!$reaped) {
+	$timedout = 1;
+	kill('TERM', -$child);
+	my $grace = time() + 2;
+	while (time() < $grace) {
+	    last if waitpid($child, WNOHANG) == $child;
+	    sleep(0.05);
+	}
+	kill('KILL', -$child);
+	waitpid($child, 0);
+	$wstatus = $?;
+    }
+    my $dur = time - $start;
+
+    my ($status, $reason) = classify($wstatus, $timedout);
+    $reason = refine_from_log($log, $reason) if $status eq 'fail';
+    if ($status ne 'pass' and $OPT{bless} and slurp($log) =~ /^BLESS /m) {
+	return ('blessed', 'expectation rewritten', $dur);
+    }
+    return ($status, $reason, $dur);
+}
+
+# Map a wait status to (status, reason).  A crash must never be reported as a
+# diff mismatch, so signals and shell-masked signal exits are checked first.
+sub classify {
+    my ($wstatus, $timedout) = @_;
+    return ('fail', sprintf("timeout after %gs", $OPT{timeout})) if $timedout;
+    return ('pass', '') if WIFEXITED($wstatus) and WEXITSTATUS($wstatus) == 0;
+    if (WIFSIGNALED($wstatus)) {
+	return ('fail', 'crash (' . signal_name(WTERMSIG($wstatus)) . ')');
+    }
+    my $code = WEXITSTATUS($wstatus);
+    my %by_code = (139 => 'SIGSEGV', 134 => 'SIGABRT', 136 => 'SIGFPE',
+		   137 => 'SIGKILL');
+    return ('fail', 'crash (' . $by_code{$code} . ')') if $by_code{$code};
+    return ('fail', 'missing dependency or command (exit 127)')
+	if $code == 127;
+    return ('pass', '') if 0;
+    return ('fail', "make failed (exit $code)");
+}
+
+# Refine a generic failure from the log.  make reports a crashing recipe as
+# "Error 2", so the crash and the diff mismatch must be recovered from the log
+# to keep them distinguishable.
+sub refine_from_log {
+    my ($log, $reason) = @_;
+    return $reason unless $reason =~ /^make failed/;
+    my $t = slurp($log);
+    return $reason unless defined $t;
+    return 'crash (SIGSEGV)' if $t =~ /Segmentation fault|Error 139/;
+    return 'crash (SIGABRT)' if $t =~ /Abort trap|Error 134/;
+    return 'crash (SIGFPE)' if $t =~ /Floating point exception|Error 136/;
+    return 'output mismatch' if reason_for_diff($log) ne '';
+    return 'test failed (exit 1)' if $t =~ /Error 1\b/;
+    return $reason;
+}
+
+# Name the failure from the log: a diff/cmp mismatch is reported as such.
+sub reason_for_diff {
+    my ($log) = @_;
+    my $t = slurp($log);
+    return '' unless defined $t;
+    return 'output mismatch' if $t =~ /^\d+(,\d+)?[acd]\d+(,\d+)?$/m
+	or $t =~ /^Files .* differ$/m
+	or $t =~ /^Binary files .* differ$/m
+	or $t =~ /^diff: /m;
+    return '';
+}
+
+sub log_tail {
+    my ($t, $lines) = @_;
+    my $log = "$RESULTS/logs/$t->{dir}/$t->{target}.log";
+    my $text = slurp($log);
+    return () unless defined $text and $text ne '';
+    my @l = split(/\n/, $text);
+    @l = @l[-$lines .. -1] if @l > $lines;
+    chomp(@l);
+    return map { "#   $_" } @l;
+}
+
+# ---------------------------------------------------------------- reporting
+
+sub tap_line {
+    my ($t, $known) = @_;
+    my $label = $t->{key};
+    if ($t->{status} eq 'skip') {
+	return "ok $t->{n} - $label # SKIP $t->{reason}";
+    }
+    if ($t->{status} eq 'known') {
+	return "not ok $t->{n} - $label # TODO $t->{reason}";
+    }
+    if ($t->{status} eq 'xpass') {
+	return "ok $t->{n} - $label";
+    }
+    if ($t->{status} eq 'blessed') {
+	return "ok $t->{n} - $label # BLESSED";
+    }
+    return "ok $t->{n} - $label" if $t->{status} eq 'pass';
+    return "not ok $t->{n} - $label";
+}
+
+sub xml_escape {
+    my ($s) = @_;
+    $s = '' unless defined $s;
+    $s =~ s/&/&amp;/g;
+    $s =~ s/</&lt;/g;
+    $s =~ s/>/&gt;/g;
+    $s =~ s/"/&quot;/g;
+    return $s;
+}
+
+sub write_junit {
+    my ($file, $targets) = @_;
+    my %bydir;
+    push(@{$bydir{$_->{dir}}}, $_) for @$targets;
+    open(my $fh, '>', $file) or die "$file: $!\n";
+    print $fh qq{<?xml version="1.0" encoding="UTF-8"?>\n<testsuites>\n};
+    for my $dir (sort keys %bydir) {
+	my @t = @{$bydir{$dir}};
+	my $fail = grep { $_->{status} eq 'fail' } @t;
+	my $skip = grep { $_->{status} eq 'skip' or $_->{status} eq 'known' } @t;
+	print $fh sprintf(qq{  <testsuite name="%s" tests="%d" failures="%d" skipped="%d">\n},
+			  xml_escape($dir), scalar(@t), $fail, $skip);
+	for my $t (@t) {
+	    print $fh sprintf(qq{    <testcase classname="%s" name="%s" time="%.3f"},
+			      xml_escape($dir), xml_escape($t->{target}), $t->{dur});
+	    if ($t->{status} eq 'fail') {
+		print $fh qq{>\n      <failure message="} . xml_escape($t->{reason}) . qq{"/>\n    </testcase>\n};
+	    } elsif ($t->{status} eq 'skip' or $t->{status} eq 'known') {
+		print $fh qq{>\n      <skipped message="} . xml_escape($t->{reason}) . qq{"/>\n    </testcase>\n};
+	    } else {
+		print $fh " />\n";
+	    }
+	}
+	print $fh "  </testsuite>\n";
+    }
+    print $fh "</testsuites>\n";
+    close($fh);
+}
+
+# ---------------------------------------------------------------- main
+
+if (!-r $MANIFEST) {
+    print STDERR "tests/run: $MANIFEST missing; run tests/mkmanifest\n";
+    exit(2);
+}
+my @all = read_manifest();
+my @known = read_known_issues();
+my $cfg = read_config();
+if ($OPT{config} ne 'auto') {
+    $cfg->{shared} = ($OPT{config} eq 'shared') ? 1 : 0;
+}
+my $os = now_os();
+
+my @pat_re = map { glob_to_re($_) } @PATTERNS;
+my @selected = grep {
+    my $key = $_->{key};
+    my $want = 1;
+    if (@pat_re) {
+	$want = 0;
+	for my $re (@pat_re) { $want = 1, last if $key =~ $re }
+    }
+    $want;
+} @all;
+
+my $seq = 0;
+$seq++, $_->{n} = $seq for @selected;
+
+if ($OPT{list}) {
+    print "$_->{key}\n" for @selected;
+    exit(0);
+}
+if (!@selected) {
+    print STDERR "tests/run: no targets selected\n";
+    exit(2);
+}
+
+# Build pre-flight.  `make tests` is broken on a clean tree (src/util needs
+# ../postmap/postmap, built later in $(DIRS)), so a full build comes first.
+if (!$OPT{'no-build'}) {
+    make_path($RESULTS);
+    my $log = "$RESULTS/preflight.log";
+    open(my $save_out, '>&', \*STDOUT) or die "dup stdout: $!\n";
+    open(my $save_err, '>&', \*STDERR) or die "dup stderr: $!\n";
+    open(STDOUT, '>', $log) or die "$log: $!\n";
+    open(STDERR, '>&', \*STDOUT) or die "dup stderr: $!\n";
+    my $failed;
+    for my $cmd (['make', "-j$OPT{jobs}"], ['make', 'update']) {
+	$failed = "@$cmd", last if system(@$cmd[0], '-C', $ROOT,
+					  @$cmd[1 .. $#$cmd]) != 0;
+    }
+    open(STDOUT, '>&', $save_out);
+    open(STDERR, '>&', $save_err);
+    if (defined $failed) {
+	print STDERR "tests/run: build pre-flight failed: $failed\n";
+	print STDERR "tests/run: log: $log\n";
+	my $text = slurp($log);
+	my @l = split(/\n/, $text // '');
+	@l = @l[-20 .. -1] if @l > 20;
+	print STDERR "#   $_\n" for @l;
+	exit(2);
+    }
+}
+
+make_path("$RESULTS/logs");
+make_path("$RESULTS/tap");
+
+# Group by directory, preserving manifest order.
+my (%by_dir, @dir_order);
+for my $t (@selected) {
+    push(@dir_order, $t->{dir}) unless $by_dir{$t->{dir}};
+    push(@{$by_dir{$t->{dir}}}, $t);
+}
+
+# Worker per directory, at most $OPT{jobs} at a time.
+my %running;
+my @queue = @dir_order;
+sub reap_one {
+    my ($pid) = @_;
+    waitpid($pid, 0);
+    delete $running{$pid};
+}
+while (@queue or %running) {
+    while (@queue and keys(%running) < $OPT{jobs}) {
+	my $dir = shift @queue;
+	my $pid = fork();
+	if (!defined $pid) {
+	    print STDERR "tests/run: fork failed: $!\n";
+	    exit(2);
+	}
+	if ($pid == 0) {
+	    (my $flat = $dir) =~ s{/}{_}g;
+	    my $out = "$RESULTS/tap/$flat.results";
+	    open(my $rf, '>', $out) or POSIX::_exit(1);
+	    for my $t (@{$by_dir{$dir}}) {
+		my ($status, $reason, $dur) = ('pass', '', 0);
+		my $skip = probe_failed($t, $cfg);
+		if ($skip) {
+		    ($status, $reason) = ('skip', $skip);
+		} else {
+		    ($status, $reason, $dur) = run_target($t, $cfg);
+		}
+		printf $rf "%s\t%s\t%s\t%.3f\n",
+		    $t->{target}, $status, $reason, $dur;
+	    }
+	    close($rf);
+	    POSIX::_exit(0);
+	}
+	$running{$pid} = $dir;
+    }
+    my $pid = waitpid(-1, 0);
+    last if $pid == -1;
+    delete $running{$pid};
+}
+
+# Collect worker results.
+for my $dir (@dir_order) {
+    (my $flat = $dir) =~ s{/}{_}g;
+    my $out = "$RESULTS/tap/$flat.results";
+    my $text = slurp($out);
+    unlink($out);
+    next unless defined($text) and $text ne '';
+    my %res;
+    for my $line (split(/\n/, $text)) {
+	my ($target, $status, $reason, $dur) = split(/\t/, $line, -1);
+	next unless defined $dur;
+	$res{$target} = [$status, $reason, $dur];
+    }
+    for my $t (@{$by_dir{$dir}}) {
+	next unless $res{$t->{target}};
+	($t->{status}, $t->{reason}, $t->{dur}) = @{$res{$t->{target}}};
+    }
+}
+
+# Known-issue and XPASS accounting, then TAP in manifest order.
+my ($npass, $nfail, $nknown, $nskip, $nxpass, $nbless, @baseline) =
+    (0, 0, 0, 0, 0, 0);
+for my $t (@selected) {
+    my $k = known_issue($t, $cfg, $os, @known);
+    if ($t->{status} eq 'pass' and $k) {
+	$t->{status} = 'xpass';
+	$t->{reason} = $k->{reason};
+	$nxpass++;
+    } elsif ($t->{status} eq 'fail' and $k) {
+	$t->{status} = 'known';
+	$t->{reason} = $k->{reason};
+	$nknown++;
+    } elsif ($t->{status} eq 'fail') {
+	$nfail++;
+	push(@baseline, $t);
+    } elsif ($t->{status} eq 'skip') {
+	$nskip++;
+    } elsif ($t->{status} eq 'blessed') {
+	$nbless++;
+    } else {
+	$npass++;
+    }
+}
+
+if ($OPT{'emit-baseline'}) {
+    for my $t (@baseline) {
+	printf "%s\t%s\t%s\t%s\t#TODO\n", $t->{key}, 'any',
+	    $cfg->{shared} ? 'shared' : 'static', $t->{reason};
+    }
+    exit(0);
+}
+
+print "TAP version 13\n1.." . scalar(@selected) . "\n";
+for my $t (@selected) {
+    print tap_line($t), "\n";
+    if ($t->{status} eq 'fail') {
+	print "$_\n" for log_tail($t, 40);
+	print "# log: $RESULTS/logs/$t->{dir}/$t->{target}.log\n";
+    }
+    if ($t->{status} eq 'xpass') {
+	print "# XPASS $t->{key}: $t->{reason} (remove the known-issues entry)\n";
+    }
+}
+write_junit($OPT{junit}, \@selected) if $OPT{junit};
+
+my $wall = 0;
+$wall += $_->{dur} for @selected;
+printf STDERR "SUMMARY: %d targets, %d ok, %d failed, %d known-broken, %d skipped, %d xpass, %d blessed (jobs %d)\n",
+    scalar(@selected), $npass, $nfail, $nknown, $nskip, $nxpass, $nbless,
+    $OPT{jobs};
+for my $t (grep { $_->{status} eq 'fail' } @selected) {
+    printf STDERR "FAIL %s: %s (log: %s)\n", $t->{key}, $t->{reason},
+	"$RESULTS/logs/$t->{dir}/$t->{target}.log";
+}
+for my $t (grep { $_->{status} eq 'xpass' } @selected) {
+    printf STDERR "XPASS %s: %s\n", $t->{key}, $t->{reason};
+}
+printf STDERR "SUMMARY: wall %.1fs\n", time() - $STARTED;
+
+if ($OPT{bless}) {
+    system('git', '-C', $ROOT, 'diff', '--stat', '--', '*.ref');
+    print STDERR "tests/run: review the rewritten expectations above\n";
+}
+
+my $rc = 0;
+$rc = 1 if $nfail;
+$rc = 1 if $nxpass and $OPT{'strict-xpass'};
+exit($rc);
