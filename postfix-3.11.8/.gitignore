@@ -40,3 +40,4 @@ src/postconf/*_vars.h
 src/postconf/pcf_*_suffixes.h
 src/postmulti/main.cf
 src/tls/*.pem.out
+src/*/main.cf
