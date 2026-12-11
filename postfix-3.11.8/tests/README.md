@@ -175,6 +175,37 @@ expectation comes from a pipe (`sed … | diff - test68.tmp`) — is left alone,
 the piped ones are reported as `cannot bless` so you edit them by hand. Review
 the result with `git diff`, exactly like code.
 
+## Measuring coverage
+
+```sh
+make coverage
+make coverage JOBS=8 TESTS='src/util/*'
+```
+
+This works on a **copy** of the tree (uncommitted changes included), so your
+normal build is never reconfigured. It configures the copy with clang's
+source-based instrumentation (`CCARGS=-fprofile-instr-generate
+-fcoverage-mapping`), builds it, runs the manifest suite there with one profile
+per process, merges the profiles, and writes:
+
+| file | content |
+|---|---|
+| `tests/results/coverage/report.txt` | per-file region/line/branch table |
+| `tests/results/coverage/lcov.info` | LCOV, for `genhtml`/`gcovr`/Codecov |
+| `tests/results/coverage/summary.txt` | TOTAL line plus how it was produced |
+
+The instrumented build tree is removed afterwards; `--keep` keeps it.
+
+Two honest caveats. It reports the C code the suite **executes**, so the
+Makefile recipes that make up most of the targets are not measured, and the
+capability-skipped and known-broken targets only contribute the code they reach
+before they stop. It is a map of what the suite touches, not a quality score.
+The static configuration is used deliberately: under `shared=yes` the code lives
+in dylibs, and `makedefs`'s `SHLIB_LD` line carries no instrumentation.
+
+`genhtml tests/results/coverage/lcov.info -o tests/results/coverage/html` for
+the browsable version.
+
 ## Files
 
 | file | purpose |
@@ -186,4 +217,5 @@ the result with `git diff`, exactly like code.
 | `known-issues.tsv` | measured, dated quarantine list |
 | `KNOWN-ISSUES.md` | what the quarantined failures are, and the backlog |
 | `bless/diff`, `bless/cmp` | `--bless` shims |
+| `coverage` | coverage build + suite + report (see above) |
 | `results/` | generated: logs, scratch, JUnit (git-ignored) |

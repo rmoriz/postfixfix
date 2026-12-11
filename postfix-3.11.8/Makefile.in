@@ -67,6 +67,16 @@ check:
 	    $(if $(TESTS),--filter '$(TESTS)') \
 	    $(if $(TEST_TIMEOUT),-t $(TEST_TIMEOUT))
 
+# Measure C coverage of the suite.  Works on a copy of the tree, so the normal
+# build is untouched; see tests/README.md.
+#
+#   make coverage
+#   make coverage JOBS=8 TESTS='src/util/*'
+#
+coverage:
+	./tests/coverage $(if $(JOBS),-j $(JOBS)) \
+	    $(if $(TESTS),--filter '$(TESTS)')
+
 # Regenerate tests/manifest.tsv after adding or removing a test target.
 update-manifest:
 	./tests/mkmanifest

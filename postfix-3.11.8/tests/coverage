@@ -1,0 +1,187 @@
+#!/usr/bin/perl
+#
+# coverage - measure C coverage of the test suite.
+#
+# Postfix builds in place, so this works on a copy of the tree: the copy is
+# configured with clang's source-based instrumentation, built, and the whole
+# manifest suite is run there with one profile per process.  The merged result
+# becomes tests/results/coverage/report.txt and lcov.info.  The tree you ran it
+# from is never modified.
+#
+# Coverage measures the C code that the tests execute.  It does not measure the
+# Makefile recipes, and targets that fail or are skipped only contribute the
+# code they reach.  That makes the first number "how much of Postfix the suite
+# touches", not a quality score.
+#
+# See tests/README.md.
+#
+use strict;
+use warnings;
+use Getopt::Long qw(GetOptions);
+Getopt::Long::Configure(qw(bundling));
+use Cwd qw(abs_path);
+use File::Basename qw(dirname);
+use File::Path qw(make_path remove_tree);
+
+my $SELF = abs_path($0);
+my $ROOT = dirname(dirname($SELF));
+my $OUT = "$ROOT/tests/results/coverage";
+my $WORK = "$OUT/build";
+
+my %OPT = (jobs => 4);
+GetOptions(\%OPT, 'jobs|j=i', 'keep', 'filter=s@', 'help') or usage(2);
+usage(0) if $OPT{help};
+$OPT{jobs} = 1 if $OPT{jobs} < 1;
+
+sub usage {
+    my ($rc) = @_;
+    print STDERR <<"EOF";
+usage: tests/coverage [options]
+  -j, --jobs N      parallel directories for the suite (default 4)
+      --filter GLOB select targets, repeatable (e.g. --filter 'src/util/*')
+      --keep        keep the instrumented build tree (default: remove it)
+EOF
+    exit($rc);
+}
+
+sub sh {
+    my (@cmd) = @_;
+    print "+ @cmd\n";
+    system(@cmd) == 0 or die "command failed: @cmd\n";
+}
+
+# Locate one of the LLVM coverage tools: in PATH on Linux, inside the Xcode
+# toolchain on macOS.
+sub llvm_tool {
+    my ($name) = @_;
+    return $name if system("$name --version >/dev/null 2>&1") == 0;
+    if ($^O eq 'darwin'
+	and system("xcrun --find $name >/dev/null 2>&1") == 0) {
+	return "xcrun $name";
+    }
+    die "cannot find $name; install llvm (Linux) or the Xcode command line tools\n";
+}
+
+# Copy the working tree without build artifacts, so uncommitted work is
+# covered too.  git is used when available: it knows exactly what is tracked
+# and what .gitignore excludes.
+sub copy_tree {
+    my ($src, $dst) = @_;
+    if (system("git -C '$src' rev-parse --git-dir >/dev/null 2>&1") == 0) {
+	my $pipeline =
+	    "git -C '$src' ls-files -z --cached --others --exclude-standard"
+	    . " | tar -C '$src' --null -T - -cf - 2>/dev/null"
+	    . " | tar -C '$dst' -xf -";
+	system($pipeline) == 0 or die "copying the tree failed\n";
+	return;
+    }
+    my $pipeline = "tar -C '$src' -cf -"
+	. " --exclude='*.o' --exclude='*.a' --exclude='*.so'"
+	. " --exclude='*.dylib' --exclude='tests/results' ."
+	. " | tar -C '$dst' -xf -";
+    system($pipeline) == 0 or die "copying the tree failed\n";
+}
+
+# Executables that carry coverage mapping.  The section name is the same on
+# Mach-O and ELF, only the inspection tool differs.
+sub instrumented_binaries {
+    my ($tree) = @_;
+    my @dirs = ("$tree/bin", "$tree/libexec", glob("$tree/src/*"));
+    my @out;
+    for my $dir (@dirs) {
+	next unless -d $dir;
+	opendir(my $dh, $dir) or next;
+	for my $name (sort readdir($dh)) {
+	    my $path = "$dir/$name";
+	    next unless -f $path and -x $path;
+	    my $cmd = ($^O eq 'darwin')
+		? "otool -l '$path' 2>/dev/null"
+		: "readelf -S '$path' 2>/dev/null";
+	    push(@out, $path) if `$cmd` =~ /__llvm_covmap/;
+	}
+	closedir($dh);
+    }
+    return @out;
+}
+
+sub total_line {
+    my ($file) = @_;
+    open(my $fh, '<', $file) or return '';
+    while (my $line = <$fh>) {
+	next unless $line =~ /^TOTAL/;
+	chomp($line);
+	close($fh);
+	return $line;
+    }
+    close($fh);
+    return '';
+}
+
+# --- main --------------------------------------------------------------
+
+my $llvm_cov = llvm_tool('llvm-cov');
+my $llvm_profdata = llvm_tool('llvm-profdata');
+
+make_path($OUT);
+remove_tree($WORK) if -d $WORK;
+make_path($WORK);
+
+print "coverage: copying the tree to $WORK\n";
+copy_tree($ROOT, $WORK);
+
+# Static build: with shared libraries the code lives in dylibs, and makedefs'
+# SHLIB_LD line carries no instrumentation, so the libraries would be invisible.
+sh('make', '-C', $WORK, '-f', 'Makefile.in', 'Makefiles');
+sh('make', '-C', $WORK, 'makefiles',
+   'CCARGS=-fprofile-instr-generate -fcoverage-mapping');
+sh('make', '-C', $WORK, "-j$OPT{jobs}");
+
+my $profdir = "$WORK/cov";
+make_path($profdir);
+
+my @args = ('-j' . $OPT{jobs}, '--no-build');
+push(@args, map { ('--filter', $_) } @{$OPT{filter}}) if $OPT{filter};
+
+print "coverage: running the suite\n";
+my $env = "LLVM_PROFILE_FILE='$profdir/%p-%m.profraw'";
+my $run = "cd '$WORK' && env $env ./tests/run "
+    . join(' ', map { "'$_'" } @args);
+system($run) == 0
+    or die "the test suite failed; fix the failures before measuring coverage\n";
+
+my @raw = glob("$profdir/*.profraw");
+die "no profiles were produced in $profdir\n" unless @raw;
+printf "coverage: merging %d profiles\n", scalar(@raw);
+sh(split(' ', $llvm_profdata), 'merge', '-sparse', @raw,
+   '-o', "$WORK/cov.profdata");
+
+my @bins = instrumented_binaries($WORK);
+die "no instrumented binaries found\n" unless @bins;
+printf "coverage: reporting over %d instrumented binaries\n", scalar(@bins);
+
+my @objects = map { ('--object', $_) } @bins;
+my $report = "$OUT/report.txt";
+my $lcov = "$OUT/lcov.info";
+my $obj_args = join(' ', map { "'$_'" } @objects);
+system("$llvm_cov report $obj_args -instr-profile='$WORK/cov.profdata'"
+       . " > '$report'") == 0 or die "llvm-cov report failed\n";
+system("$llvm_cov export $obj_args -instr-profile='$WORK/cov.profdata'"
+       . " -format=lcov > '$lcov'") == 0 or die "llvm-cov export failed\n";
+
+# Which configuration produced the numbers, for anyone reading the artifact.
+open(my $fh, '>', "$OUT/summary.txt") or die "$OUT/summary.txt: $!\n";
+printf $fh "platform: %s\nbuild: static, clang source-based coverage\nbinaries: %d\nprofiles: %d\n",
+    $^O, scalar(@bins), scalar(@raw);
+print $fh total_line($report), "\n";
+close($fh);
+
+print "\n", total_line($report), "\n";
+print "coverage: report  $report\n";
+print "coverage: lcov    $lcov\n";
+print "coverage: summary $OUT/summary.txt\n";
+print "coverage: html    genhtml $lcov -o $OUT/html\n";
+
+unless ($OPT{keep}) {
+    remove_tree($WORK);
+    print "coverage: removed the instrumented build tree (use --keep to keep it)\n";
+}

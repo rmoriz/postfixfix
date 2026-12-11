@@ -86,6 +86,34 @@ jobs:
           make makefiles shared=yes dynamicmaps=yes
           make -j"$(getconf _NPROCESSORS_ONLN)"
 
+  coverage:
+    name: coverage
+    # Instrumented build plus a full suite run, so it is not on every pull
+    # request; dispatch it or let it run on main.
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/main')
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential m4 libpcre2-dev libssl-dev libdb-dev \
+            libnsl-dev libsasl2-dev libsqlite3-dev liblmdb-dev bzip2 perl \
+            llvm
+      - name: Measure
+        run: ./tests/coverage -j"$(getconf _NPROCESSORS_ONLN)"
+      - name: Upload coverage
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage
+          path: |
+            postfix-3.11.8/tests/results/coverage/report.txt
+            postfix-3.11.8/tests/results/coverage/lcov.info
+            postfix-3.11.8/tests/results/coverage/summary.txt
+          if-no-files-found: warn
+
   baseline:
     name: baseline producer (manual)
     if: github.event_name == 'workflow_dispatch'
@@ -105,8 +133,10 @@ jobs:
           make -j"$(getconf _NPROCESSORS_ONLN)"
       - name: Emit known-issues rows
         run: |
-          echo '### Linux / shared baseline rows' >> "$GITHUB_STEP_SUMMARY"
-          echo '```' >> "$GITHUB_STEP_SUMMARY"
-          ./tests/run -j"$(getconf _NPROCESSORS_ONLN)" --emit-baseline \
-            | sed 's/^\([^\t]*\)\tany\t/\1\tlinux\t/' >> "$GITHUB_STEP_SUMMARY"
-          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          {
+            echo '### Linux / shared baseline rows'
+            echo '```'
+            ./tests/run -j"$(getconf _NPROCESSORS_ONLN)" --emit-baseline \
+              | sed 's/^\([^\t]*\)\tany\t/\1\tlinux\t/'
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"

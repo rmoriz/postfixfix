@@ -28,5 +28,10 @@ tests/manifest.tsv and reports a summary.  See tests/README.md.
   assertions report file:line and want/got, each case runs in a forked child,
   and the output is TAP.
 
+- To measure C coverage of the suite, run "make coverage".  It builds a
+  copy of the tree with clang's source-based instrumentation, runs the same
+  suite, and writes tests/results/coverage/report.txt and lcov.info.  It
+  measures the C code the tests execute, not the Makefile recipes.
+
 - To regenerate expected golden output after an intentional change:
   tests/run --bless --filter '<dir>/*', then review the .ref diff.
