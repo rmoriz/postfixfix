@@ -126,7 +126,10 @@ static int case_x(const PTEST_CASE *tp) {
 ```
 
 Each case runs in a forked child, so a segfault is attributed to its own case
-and mock state cannot leak between cases. The driver takes `--list` and
+and mock state cannot leak between cases — that is why there is no
+`ptest_mocks_reset()`: expectations are armed inside the case that needs them,
+and the next case starts from the parent's clean copy. Arm the mock at the top
+of each case that needs it. The driver takes `--list` and
 `--filter REGEX`. Mark the manifest row `protocol=tap` in
 `tests/overrides.tsv` so the runner passes the program's TAP through instead of
 wrapping its exit status.
