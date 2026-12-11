@@ -253,7 +253,10 @@ sub run_target {
 	    $ENV{LD_LIBRARY_PATH} = $cfg->{shlib_val};
 	    $ENV{DYLD_LIBRARY_PATH} = $cfg->{shlib_val};
 	}
-	exec('make', '-s', $t->{target}) or POSIX::_exit(127);
+	my @args = ('-s', $t->{target});
+	push(@args, 'VALGRIND=valgrind --tool=memcheck --error-exitcode=99')
+	    if $OPT{valgrind};
+	exec('make', @args) or POSIX::_exit(127);
     }
     my $deadline = $start + $OPT{timeout};
     my ($reaped, $wstatus);
@@ -576,6 +579,7 @@ if ($OPT{'emit-baseline'}) {
 
 print "TAP version 13\n1.." . scalar(@selected) . "\n";
 for my $t (@selected) {
+    print STDERR "RUN $t->{key}\n" if $OPT{verbose};
     print tap_line($t), "\n";
     if ($t->{protocol} eq 'tap') {
 	my $text = slurp("$RESULTS/logs/$t->{dir}/$t->{target}.log");
