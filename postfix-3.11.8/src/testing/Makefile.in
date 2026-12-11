@@ -1,19 +1,19 @@
 SHELL	= /bin/sh
 SRCS	= nosleep.c dict_test_helper.c mock_open_as.c mock_spawn_command.c \
-	mock_stat.c msg_capture.c mock_dict.c
+	mock_stat.c msg_capture.c mock_dict.c ptest.c ptest_test.c
 LIB_OBJ	= dict_test_helper.o mock_open_as.o mock_spawn_command.o \
-	mock_stat.o msg_capture.o mock_dict.o
+	mock_stat.o msg_capture.o mock_dict.o ptest.o
 MOCK_OBJ=
 TEST_OBJ=
 HDRS	= dict_test_helper.h mock_open_as.h mock_spawn_command.h \
-	mock_stat.h msg_capture.h mock_dict.h
+	mock_stat.h msg_capture.h mock_dict.h ptest.h
 TESTSRC	=
 DEFS	= -I. -I$(INC_DIR) -D$(SYSTYPE)
 CFLAGS	= $(DEBUG) $(OPT) $(DEFS)
 INCL	=
 LIB	= libtesting.a
 LIB_SO	= nosleep.so
-TESTPROG=
+TESTPROG= ptest_test
 
 LIBS	= ../../lib/lib$(LIB_PREFIX)global$(LIB_SUFFIX) \
 	../../lib/lib$(LIB_PREFIX)util$(LIB_SUFFIX)
@@ -61,10 +61,16 @@ lib_update: $(LIB_DIR)/$(LIB) $(HDRS) $(MOCK_OBJ)
 	  cmp -s $$i $(LIB_DIR)/$$i 2>/dev/null || cp $$i $(LIB_DIR); \
 	done
 
-tests:
+tests:	test_ptest_test
+
+ptest_test: ptest_test.c $(LIB) $(LIBS)
+	$(CC) $(CFLAGS) -o $@ ptest_test.c $(LIB) $(LIBS) $(SYSLIBS)
+
+test_ptest_test: ptest_test
+	$(SHLIB_ENV) ./ptest_test
 
 clean:
-	rm -f $(LIB_SO) *.o
+	rm -f $(LIB_SO) *.o $(TESTPROG)
 
 tidy: clean
 

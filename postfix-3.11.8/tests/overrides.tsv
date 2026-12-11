@@ -54,6 +54,7 @@ src/smtpd/smtpd_exp_test	golden	exit	serial	network
 src/smtpd/smtpd_nullmx_test	golden	exit	serial	network
 src/smtpd/smtpd_server_test	golden	exit	serial	network
 src/smtpd/test_smtpd_peer	program	exit	serial	-
+src/testing/test_ptest_test	program	tap	serial	-
 src/tls/tls_certkey_tests	script	exit	serial	-
 src/tls/tls_dane_tests	script	exit	serial	-
 src/trivial-rewrite/transport_test	script	exit	serial	-
