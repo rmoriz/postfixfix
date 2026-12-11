@@ -26,8 +26,10 @@ jobs:
             config: shared
           - os: ubuntu-24.04
             config: static
-          - os: macos-14
-            config: shared
+          # macOS is measured locally, not here: this private repository has no
+          # hosted macOS runner (macos-14-arm64-us-xl is rejected), and the
+          # committed darwin rows in tests/known-issues.tsv come from that
+          # local measurement.  Add a leg if a self-hosted runner exists.
     steps:
       - uses: actions/checkout@v4
 
@@ -38,10 +40,6 @@ jobs:
           sudo apt-get install -y --no-install-recommends \
             build-essential m4 libpcre2-dev libssl-dev libdb-dev \
             libnsl-dev libsasl2-dev libsqlite3-dev liblmdb-dev bzip2 perl
-
-      - name: Install build dependencies (macOS)
-        if: runner.os == 'macOS'
-        run: brew install pcre2
 
       - name: Configure
         run: |
