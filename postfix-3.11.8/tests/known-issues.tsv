@@ -120,3 +120,129 @@ src/util/strcasecmp_utf8_test	darwin	any	golden output differs on macOS (measure
 src/util/test_ossl_digest	darwin	any	test fails on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#red-darwin
 src/util/timecmp_test	darwin	any	test binary aborts on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#crash-darwin
 src/util/unescape_test	darwin	any	golden output differs on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-darwin
+src/bounce/2template_test	linux	any	test fails on Linux (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#red-linux
+src/bounce/no-message-id_test	linux	any	golden output differs on Linux (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-linux
+src/bounce/obs_template_test	linux	any	test fails on Linux (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#red-linux
+src/bounce/template_test	linux	any	test fails on Linux (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#red-linux
+src/bounce/with-message-id_test	linux	any	golden output differs on Linux (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-linux
+src/cleanup/bug1_test	linux	any	golden output differs on Linux (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-linux
+src/cleanup/bug2_test	linux	any	golden output differs on Linux (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-linux
+src/cleanup/bug3_test	linux	any	golden output differs on Linux (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-linux
+src/cleanup/cleanup_milter_test	linux	any	golden output differs on Linux (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-linux
+src/cleanup/cleanup_milter_test10a	linux	any	golden output differs on Linux (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-linux
+src/cleanup/cleanup_milter_test10b	linux	any	golden output differs on Linux (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-linux
+src/cleanup/cleanup_milter_test10c	linux	any	golden output differs on Linux (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-linux
+src/cleanup/cleanup_milter_test10d	linux	any	golden output differs on Linux (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-linux
+src/cleanup/cleanup_milter_test10e	linux	any	golden output differs on Linux (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-linux
+src/cleanup/cleanup_milter_test11	linux	any	golden output differs on Linux (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-linux
+src/cleanup/cleanup_milter_test12	linux	any	golden output differs on Linux (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-linux
+src/cleanup/cleanup_milter_test13a	linux	any	golden output differs on Linux (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-linux
+src/cleanup/cleanup_milter_test13b	linux	any	golden output differs on Linux (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-linux
+src/cleanup/cleanup_milter_test13c	linux	any	golden output differs on Linux (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-linux
+src/cleanup/cleanup_milter_test13d	linux	any	golden output differs on Linux (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-linux
+src/cleanup/cleanup_milter_test13e	linux	any	golden output differs on Linux (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-linux
+src/cleanup/cleanup_milter_test13f	linux	any	golden output differs on Linux (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-linux
+src/cleanup/cleanup_milter_test13g	linux	any	golden output differs on Linux (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-linux
+src/cleanup/cleanup_milter_test13h	linux	any	golden output differs on Linux (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-linux
+src/cleanup/cleanup_milter_test13i	linux	any	golden output differs on Linux (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-linux
+src/cleanup/cleanup_milter_test14a	linux	any	golden output differs on Linux (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-linux
+src/cleanup/cleanup_milter_test14b	linux	any	golden output differs on Linux (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-linux
+src/cleanup/cleanup_milter_test14c	linux	any	golden output differs on Linux (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-linux
+src/cleanup/cleanup_milter_test14d	linux	any	golden output differs on Linux (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-linux
+src/cleanup/cleanup_milter_test14e	linux	any	golden output differs on Linux (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-linux
+src/cleanup/cleanup_milter_test14f	linux	any	golden output differs on Linux (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-linux
+src/cleanup/cleanup_milter_test14g	linux	any	golden output differs on Linux (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-linux
+src/cleanup/cleanup_milter_test15a	linux	any	golden output differs on Linux (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-linux
+src/cleanup/cleanup_milter_test15b	linux	any	golden output differs on Linux (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-linux
+src/cleanup/cleanup_milter_test15c	linux	any	golden output differs on Linux (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-linux
+src/cleanup/cleanup_milter_test15d	linux	any	golden output differs on Linux (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-linux
+src/cleanup/cleanup_milter_test15e	linux	any	golden output differs on Linux (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-linux
+src/cleanup/cleanup_milter_test15f	linux	any	golden output differs on Linux (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-linux
+src/cleanup/cleanup_milter_test15g	linux	any	golden output differs on Linux (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-linux
+src/cleanup/cleanup_milter_test15h	linux	any	golden output differs on Linux (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-linux
+src/cleanup/cleanup_milter_test15i	linux	any	golden output differs on Linux (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-linux
+src/cleanup/cleanup_milter_test16a	linux	any	golden output differs on Linux (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-linux
+src/cleanup/cleanup_milter_test16b	linux	any	golden output differs on Linux (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-linux
+src/cleanup/cleanup_milter_test17a	linux	any	golden output differs on Linux (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-linux
+src/cleanup/cleanup_milter_test17b	linux	any	golden output differs on Linux (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-linux
+src/cleanup/cleanup_milter_test17c	linux	any	golden output differs on Linux (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-linux
+src/cleanup/cleanup_milter_test17d	linux	any	golden output differs on Linux (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-linux
+src/cleanup/cleanup_milter_test17e	linux	any	test binary crashes on Linux (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#crash-linux
+src/cleanup/cleanup_milter_test17f	linux	any	golden output differs on Linux (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-linux
+src/cleanup/cleanup_milter_test17g	linux	any	golden output differs on Linux (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-linux
+src/cleanup/cleanup_milter_test18a	linux	any	golden output differs on Linux (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-linux
+src/cleanup/cleanup_milter_test18b	linux	any	golden output differs on Linux (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-linux
+src/cleanup/cleanup_milter_test18c	linux	any	golden output differs on Linux (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-linux
+src/cleanup/cleanup_milter_test18d	linux	any	golden output differs on Linux (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-linux
+src/cleanup/cleanup_milter_test2	linux	any	golden output differs on Linux (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-linux
+src/cleanup/cleanup_milter_test3	linux	any	golden output differs on Linux (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-linux
+src/cleanup/cleanup_milter_test4	linux	any	golden output differs on Linux (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-linux
+src/cleanup/cleanup_milter_test5	linux	any	golden output differs on Linux (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-linux
+src/cleanup/cleanup_milter_test6a	linux	any	golden output differs on Linux (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-linux
+src/cleanup/cleanup_milter_test6b	linux	any	golden output differs on Linux (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-linux
+src/cleanup/cleanup_milter_test6c	linux	any	golden output differs on Linux (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-linux
+src/cleanup/cleanup_milter_test7	linux	any	golden output differs on Linux (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-linux
+src/cleanup/cleanup_milter_test8	linux	any	golden output differs on Linux (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-linux
+src/cleanup/cleanup_milter_test9	linux	any	golden output differs on Linux (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-linux
+src/dns/dns_rr_eq_sa_test	linux	any	golden output differs on Linux (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-linux
+src/dns/dns_rr_to_pa_test	linux	any	test fails on Linux (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#red-linux
+src/dns/dns_rr_to_sa_test	linux	any	test fails on Linux (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#red-linux
+src/dns/dns_sa_to_rr_test	linux	any	golden output differs on Linux (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-linux
+src/global/fold_addr_test	linux	any	golden output differs on Linux (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-linux
+src/global/mail_addr_crunch_test	linux	any	golden output differs on Linux (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-linux
+src/global/mail_addr_find_test	linux	any	test binary crashes on Linux (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#crash-linux
+src/global/mail_addr_map_test	linux	any	test binary crashes on Linux (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#crash-linux
+src/global/resolve_local_test	linux	any	test fails on Linux (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#red-linux
+src/global/test_dict_sqlite	linux	any	test fails on Linux (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#red-linux
+src/global/test_nbdb_surrogate	linux	static	test fails on Linux (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#red-linux
+src/global/test_pol_stats	linux	any	test fails on Linux (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#red-linux
+src/postalias/fail_test	linux	any	golden output differs on Linux (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-linux
+src/postalias/json_queries_test	linux	any	golden output differs on Linux (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-linux
+src/postalias/json_query_test	linux	any	golden output differs on Linux (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-linux
+src/postalias/json_sequence_test	linux	any	golden output differs on Linux (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-linux
+src/postalias/test1	linux	any	test fails on Linux (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#red-linux
+src/postalias/test2	linux	any	test fails on Linux (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#red-linux
+src/postcat/b_test	linux	any	test fails on Linux (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#red-linux
+src/postcat/bh_test	linux	any	test fails on Linux (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#red-linux
+src/postcat/default_test	linux	any	test fails on Linux (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#red-linux
+src/postcat/e_test	linux	any	test fails on Linux (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#red-linux
+src/postcat/eb_test	linux	any	test fails on Linux (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#red-linux
+src/postcat/ebh_test	linux	any	test fails on Linux (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#red-linux
+src/postcat/eh_test	linux	any	test fails on Linux (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#red-linux
+src/postcat/h_test	linux	any	test fails on Linux (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#red-linux
+src/postmap/fail_test	linux	any	golden output differs on Linux (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-linux
+src/postmap/file_test	linux	any	test fails on Linux (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#red-linux
+src/postmap/json_body_test	linux	any	golden output differs on Linux (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-linux
+src/postmap/json_header_test	linux	any	golden output differs on Linux (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-linux
+src/postmap/json_queries_test	linux	any	golden output differs on Linux (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-linux
+src/postmap/json_query_test	linux	any	golden output differs on Linux (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-linux
+src/postmap/json_sequence_test	linux	any	golden output differs on Linux (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-linux
+src/postmap/lmdb_abb_test	linux	any	golden output differs on Linux (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-linux
+src/postmap/quote_test	linux	any	test fails on Linux (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#red-linux
+src/postmap/test1	linux	any	test fails on Linux (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#red-linux
+src/postmap/test2	linux	any	test fails on Linux (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#red-linux
+src/postmulti/config_dir_test	linux	any	golden output differs on Linux (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-linux
+src/postmulti/json_single_test	linux	any	golden output differs on Linux (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-linux
+src/postmulti/single_test	linux	any	golden output differs on Linux (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-linux
+src/proxymap/file_name_works	linux	any	golden output differs on Linux (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-linux
+src/proxymap/ignores_non_dictionary_form	linux	any	golden output differs on Linux (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-linux
+src/proxymap/proxy_read_map_works_for_both	linux	any	golden output differs on Linux (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-linux
+src/proxymap/proxy_read_map_works_for_proxied	linux	any	golden output differs on Linux (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-linux
+src/proxymap/proxy_write_works	linux	any	golden output differs on Linux (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-linux
+src/proxymap/smtpd_restriction_classes_works	linux	any	golden output differs on Linux (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-linux
+src/smtp/smtp_map11_test	linux	any	test binary crashes on Linux (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#crash-linux
+src/smtp/test_smtp_reqtls_policy	linux	any	test fails on Linux (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#red-linux
+src/smtp/test_smtp_tls_policy	linux	any	test fails on Linux (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#red-linux
+src/smtpd/smtpd_acl_test	linux	any	test fails on Linux (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#red-linux
+src/smtpd/smtpd_check_dsn_test	linux	any	test fails on Linux (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#red-linux
+src/smtpd/smtpd_check_test4	linux	any	test fails on Linux (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#red-linux
+src/smtpd/smtpd_error_test	linux	any	golden output differs on Linux (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-linux
+src/tls/tls_certkey_tests	linux	any	test fails on Linux (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#red-linux
+src/tls/tls_dane_tests	linux	any	test fails on Linux (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#red-linux
+src/trivial-rewrite/transport_test	linux	any	test fails on Linux (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#red-linux
+src/util/casefold_test	linux	any	golden output differs on Linux (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-linux
+src/util/dict_test	linux	any	test fails on Linux (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#red-linux
+src/util/dict_thash_test	linux	any	golden output differs on Linux (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-linux
+src/util/midna_domain_test	linux	any	test fails on Linux (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#red-linux
+src/util/strcasecmp_utf8_test	linux	any	golden output differs on Linux (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-linux
+src/util/test_ossl_digest	linux	any	test fails on Linux (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#red-linux

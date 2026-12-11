@@ -37,7 +37,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
             build-essential m4 libpcre2-dev libssl-dev libdb-dev \
-            libnsl-dev libsasl2-dev libsqlite3-dev liblmdb-dev bzip2
+            libnsl-dev libsasl2-dev libsqlite3-dev liblmdb-dev bzip2 perl
 
       - name: Install build dependencies (macOS)
         if: runner.os == 'macOS'
@@ -81,7 +81,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
             build-essential m4 libpcre2-dev libssl-dev libdb-dev \
-            libnsl-dev libsasl2-dev libsqlite3-dev liblmdb-dev bzip2
+            libnsl-dev libsasl2-dev libsqlite3-dev liblmdb-dev bzip2 perl
       - name: Configure and build
         run: |
           make -f Makefile.in Makefiles
@@ -99,7 +99,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
             build-essential m4 libpcre2-dev libssl-dev libdb-dev \
-            libnsl-dev libsasl2-dev libsqlite3-dev liblmdb-dev bzip2
+            libnsl-dev libsasl2-dev libsqlite3-dev liblmdb-dev bzip2 perl
       - name: Configure and build
         run: |
           make -f Makefile.in Makefiles

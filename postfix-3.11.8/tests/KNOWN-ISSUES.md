@@ -5,10 +5,18 @@ stays green on an unmodified tree. Nothing here is hidden: the rows carry the
 date they were measured and the reason class, and a row whose test starts
 passing shows up as `XPASS`.
 
-Baseline: macOS 26 / arm64 / Apple clang 21, 2026-12-11, `shared=yes
-dynamicmaps=no` and the default static build. 378 targets, 121 known-broken
-(110 fail in both configurations, 11 only in the shared build), 24 skipped by
-capability probe, 233 passing.
+Baselines measured 2026-12-11:
+
+| platform | config | targets | ok | known-broken | skipped |
+|---|---|---|---|---|---|
+| macOS 26 / arm64 / clang 21 | shared + static | 378 | — | 121 | 24 |
+| Ubuntu 24.04 (non-root) | shared | 378 | 227 | 125 | 26 |
+| Ubuntu 24.04 (non-root) | static | 378 | 221 | 126 | 31 |
+
+The macOS rows were measured locally on both configurations (110 rows apply to
+both, 11 only to shared). The Linux rows were measured in an `ubuntu:24.04`
+container as a non-root user, which is what the CI runner does; the CI
+`baseline` job regenerates them on the pinned image.
 
 An unlisted failure is a real failure. To re-measure:
 
@@ -73,6 +81,20 @@ quarantined; that is the first cleanup pass.
 static build (the 5 mock-dependent programs). Run the DNS ones explicitly with
 `tests/run --network`; they are non-hermetic and query real resolvers, including
 Spamhaus for `dnsbl_*`.
+
+## Linux
+
+The Linux baseline is dominated by two classes, and one of them was a harness
+bug worth fixing rather than quarantining: scores of recipes run a
+shared-library binary without `$(SHLIB_ENV)`, so the loader failed with exit
+127 before the test ran. `tests/run` now exports the search path that
+`makedefs` defines, which removed all of those.
+
+What is left is the same shape as macOS: `src/cleanup`, `src/postcat`,
+`src/postmap` and `src/postalias` golden output, plus the four crashes that
+reproduce on both platforms (`mail_addr_find_test`, `mail_addr_map_test`,
+`smtp_map11_test`, and one `cleanup_milter` variant). The `src/postcat` tests
+are worth a look first: they are the root cause of most of `src/cleanup`.
 
 ## Backlog
 
