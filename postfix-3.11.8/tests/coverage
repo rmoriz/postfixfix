@@ -122,6 +122,12 @@ sub total_line {
 my $llvm_cov = llvm_tool('llvm-cov');
 my $llvm_profdata = llvm_tool('llvm-profdata');
 
+# The instrumentation is clang's.  Ubuntu's default cc is gcc, which has a
+# different (gcov) mechanism and rejects these flags, so be explicit.
+my $cc = $ENV{COVERAGE_CC} || 'clang';
+system("$cc --version >/dev/null 2>&1") == 0
+    or die "coverage needs clang (set COVERAGE_CC to override); '$cc' not found\n";
+
 make_path($OUT);
 remove_tree($WORK) if -d $WORK;
 make_path($WORK);
@@ -132,7 +138,7 @@ copy_tree($ROOT, $WORK);
 # Static build: with shared libraries the code lives in dylibs, and makedefs'
 # SHLIB_LD line carries no instrumentation, so the libraries would be invisible.
 sh('make', '-C', $WORK, '-f', 'Makefile.in', 'Makefiles');
-sh('make', '-C', $WORK, 'makefiles',
+sh('make', '-C', $WORK, 'makefiles', "CC=$cc",
    'CCARGS=-fprofile-instr-generate -fcoverage-mapping');
 sh('make', '-C', $WORK, "-j$OPT{jobs}");
 
