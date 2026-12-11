@@ -1,122 +1,122 @@
 # pattern	platform	config	reason	ref
-src/bounce/2template_test	darwin	shared	test fails on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#red-darwin
-src/bounce/no-message-id_test	darwin	shared	golden output differs on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-darwin
-src/bounce/obs_template_test	darwin	shared	test fails on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#red-darwin
-src/bounce/template_test	darwin	shared	test fails on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#red-darwin
-src/bounce/with-message-id_test	darwin	shared	golden output differs on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-darwin
-src/cleanup/bug1_test	darwin	shared	golden output differs on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-darwin
-src/cleanup/bug2_test	darwin	shared	golden output differs on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-darwin
-src/cleanup/bug3_test	darwin	shared	golden output differs on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-darwin
-src/cleanup/cleanup_milter_test	darwin	shared	golden output differs on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-darwin
-src/cleanup/cleanup_milter_test10a	darwin	shared	golden output differs on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-darwin
-src/cleanup/cleanup_milter_test10b	darwin	shared	golden output differs on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-darwin
-src/cleanup/cleanup_milter_test10c	darwin	shared	golden output differs on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-darwin
-src/cleanup/cleanup_milter_test10d	darwin	shared	golden output differs on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-darwin
-src/cleanup/cleanup_milter_test10e	darwin	shared	golden output differs on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-darwin
-src/cleanup/cleanup_milter_test11	darwin	shared	golden output differs on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-darwin
-src/cleanup/cleanup_milter_test12	darwin	shared	golden output differs on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-darwin
-src/cleanup/cleanup_milter_test13a	darwin	shared	golden output differs on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-darwin
-src/cleanup/cleanup_milter_test13b	darwin	shared	golden output differs on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-darwin
-src/cleanup/cleanup_milter_test13c	darwin	shared	golden output differs on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-darwin
-src/cleanup/cleanup_milter_test13d	darwin	shared	golden output differs on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-darwin
-src/cleanup/cleanup_milter_test13e	darwin	shared	golden output differs on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-darwin
-src/cleanup/cleanup_milter_test13f	darwin	shared	golden output differs on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-darwin
-src/cleanup/cleanup_milter_test13g	darwin	shared	golden output differs on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-darwin
-src/cleanup/cleanup_milter_test13h	darwin	shared	golden output differs on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-darwin
-src/cleanup/cleanup_milter_test13i	darwin	shared	golden output differs on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-darwin
-src/cleanup/cleanup_milter_test14a	darwin	shared	golden output differs on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-darwin
-src/cleanup/cleanup_milter_test14b	darwin	shared	golden output differs on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-darwin
-src/cleanup/cleanup_milter_test14c	darwin	shared	golden output differs on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-darwin
-src/cleanup/cleanup_milter_test14d	darwin	shared	golden output differs on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-darwin
-src/cleanup/cleanup_milter_test14e	darwin	shared	golden output differs on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-darwin
-src/cleanup/cleanup_milter_test14f	darwin	shared	golden output differs on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-darwin
-src/cleanup/cleanup_milter_test14g	darwin	shared	golden output differs on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-darwin
-src/cleanup/cleanup_milter_test15a	darwin	shared	golden output differs on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-darwin
-src/cleanup/cleanup_milter_test15b	darwin	shared	golden output differs on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-darwin
-src/cleanup/cleanup_milter_test15c	darwin	shared	golden output differs on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-darwin
-src/cleanup/cleanup_milter_test15d	darwin	shared	golden output differs on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-darwin
-src/cleanup/cleanup_milter_test15e	darwin	shared	golden output differs on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-darwin
-src/cleanup/cleanup_milter_test15f	darwin	shared	golden output differs on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-darwin
-src/cleanup/cleanup_milter_test15g	darwin	shared	golden output differs on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-darwin
-src/cleanup/cleanup_milter_test15h	darwin	shared	golden output differs on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-darwin
-src/cleanup/cleanup_milter_test15i	darwin	shared	golden output differs on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-darwin
-src/cleanup/cleanup_milter_test16a	darwin	shared	golden output differs on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-darwin
-src/cleanup/cleanup_milter_test16b	darwin	shared	golden output differs on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-darwin
-src/cleanup/cleanup_milter_test17a	darwin	shared	golden output differs on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-darwin
-src/cleanup/cleanup_milter_test17b	darwin	shared	golden output differs on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-darwin
-src/cleanup/cleanup_milter_test17c	darwin	shared	golden output differs on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-darwin
-src/cleanup/cleanup_milter_test17d	darwin	shared	golden output differs on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-darwin
-src/cleanup/cleanup_milter_test17e	darwin	shared	golden output differs on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-darwin
-src/cleanup/cleanup_milter_test17f	darwin	shared	golden output differs on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-darwin
-src/cleanup/cleanup_milter_test17g	darwin	shared	golden output differs on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-darwin
-src/cleanup/cleanup_milter_test18a	darwin	shared	golden output differs on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-darwin
-src/cleanup/cleanup_milter_test18b	darwin	shared	golden output differs on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-darwin
-src/cleanup/cleanup_milter_test18c	darwin	shared	golden output differs on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-darwin
-src/cleanup/cleanup_milter_test18d	darwin	shared	golden output differs on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-darwin
-src/cleanup/cleanup_milter_test2	darwin	shared	golden output differs on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-darwin
-src/cleanup/cleanup_milter_test3	darwin	shared	golden output differs on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-darwin
-src/cleanup/cleanup_milter_test4	darwin	shared	golden output differs on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-darwin
-src/cleanup/cleanup_milter_test5	darwin	shared	golden output differs on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-darwin
-src/cleanup/cleanup_milter_test6a	darwin	shared	golden output differs on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-darwin
-src/cleanup/cleanup_milter_test6b	darwin	shared	golden output differs on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-darwin
-src/cleanup/cleanup_milter_test6c	darwin	shared	golden output differs on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-darwin
-src/cleanup/cleanup_milter_test7	darwin	shared	golden output differs on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-darwin
-src/cleanup/cleanup_milter_test8	darwin	shared	golden output differs on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-darwin
-src/cleanup/cleanup_milter_test9	darwin	shared	golden output differs on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-darwin
-src/dns/dns_rr_eq_sa_test	darwin	shared	golden output differs on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-darwin
-src/dns/dns_sa_to_rr_test	darwin	shared	golden output differs on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-darwin
-src/global/fold_addr_test	darwin	shared	golden output differs on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-darwin
+src/bounce/2template_test	darwin	any	test fails on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#red-darwin
+src/bounce/no-message-id_test	darwin	any	golden output differs on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-darwin
+src/bounce/obs_template_test	darwin	any	test fails on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#red-darwin
+src/bounce/template_test	darwin	any	test fails on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#red-darwin
+src/bounce/with-message-id_test	darwin	any	golden output differs on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-darwin
+src/cleanup/bug1_test	darwin	any	golden output differs on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-darwin
+src/cleanup/bug2_test	darwin	any	golden output differs on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-darwin
+src/cleanup/bug3_test	darwin	any	golden output differs on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-darwin
+src/cleanup/cleanup_milter_test	darwin	any	golden output differs on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-darwin
+src/cleanup/cleanup_milter_test10a	darwin	any	golden output differs on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-darwin
+src/cleanup/cleanup_milter_test10b	darwin	any	golden output differs on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-darwin
+src/cleanup/cleanup_milter_test10c	darwin	any	golden output differs on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-darwin
+src/cleanup/cleanup_milter_test10d	darwin	any	golden output differs on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-darwin
+src/cleanup/cleanup_milter_test10e	darwin	any	golden output differs on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-darwin
+src/cleanup/cleanup_milter_test11	darwin	any	golden output differs on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-darwin
+src/cleanup/cleanup_milter_test12	darwin	any	golden output differs on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-darwin
+src/cleanup/cleanup_milter_test13a	darwin	any	golden output differs on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-darwin
+src/cleanup/cleanup_milter_test13b	darwin	any	golden output differs on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-darwin
+src/cleanup/cleanup_milter_test13c	darwin	any	golden output differs on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-darwin
+src/cleanup/cleanup_milter_test13d	darwin	any	golden output differs on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-darwin
+src/cleanup/cleanup_milter_test13e	darwin	any	golden output differs on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-darwin
+src/cleanup/cleanup_milter_test13f	darwin	any	golden output differs on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-darwin
+src/cleanup/cleanup_milter_test13g	darwin	any	golden output differs on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-darwin
+src/cleanup/cleanup_milter_test13h	darwin	any	golden output differs on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-darwin
+src/cleanup/cleanup_milter_test13i	darwin	any	golden output differs on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-darwin
+src/cleanup/cleanup_milter_test14a	darwin	any	golden output differs on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-darwin
+src/cleanup/cleanup_milter_test14b	darwin	any	golden output differs on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-darwin
+src/cleanup/cleanup_milter_test14c	darwin	any	golden output differs on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-darwin
+src/cleanup/cleanup_milter_test14d	darwin	any	golden output differs on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-darwin
+src/cleanup/cleanup_milter_test14e	darwin	any	golden output differs on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-darwin
+src/cleanup/cleanup_milter_test14f	darwin	any	golden output differs on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-darwin
+src/cleanup/cleanup_milter_test14g	darwin	any	golden output differs on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-darwin
+src/cleanup/cleanup_milter_test15a	darwin	any	golden output differs on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-darwin
+src/cleanup/cleanup_milter_test15b	darwin	any	golden output differs on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-darwin
+src/cleanup/cleanup_milter_test15c	darwin	any	golden output differs on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-darwin
+src/cleanup/cleanup_milter_test15d	darwin	any	golden output differs on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-darwin
+src/cleanup/cleanup_milter_test15e	darwin	any	golden output differs on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-darwin
+src/cleanup/cleanup_milter_test15f	darwin	any	golden output differs on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-darwin
+src/cleanup/cleanup_milter_test15g	darwin	any	golden output differs on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-darwin
+src/cleanup/cleanup_milter_test15h	darwin	any	golden output differs on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-darwin
+src/cleanup/cleanup_milter_test15i	darwin	any	golden output differs on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-darwin
+src/cleanup/cleanup_milter_test16a	darwin	any	golden output differs on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-darwin
+src/cleanup/cleanup_milter_test16b	darwin	any	golden output differs on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-darwin
+src/cleanup/cleanup_milter_test17a	darwin	any	golden output differs on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-darwin
+src/cleanup/cleanup_milter_test17b	darwin	any	golden output differs on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-darwin
+src/cleanup/cleanup_milter_test17c	darwin	any	golden output differs on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-darwin
+src/cleanup/cleanup_milter_test17d	darwin	any	golden output differs on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-darwin
+src/cleanup/cleanup_milter_test17e	darwin	any	golden output differs on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-darwin
+src/cleanup/cleanup_milter_test17f	darwin	any	golden output differs on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-darwin
+src/cleanup/cleanup_milter_test17g	darwin	any	golden output differs on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-darwin
+src/cleanup/cleanup_milter_test18a	darwin	any	golden output differs on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-darwin
+src/cleanup/cleanup_milter_test18b	darwin	any	golden output differs on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-darwin
+src/cleanup/cleanup_milter_test18c	darwin	any	golden output differs on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-darwin
+src/cleanup/cleanup_milter_test18d	darwin	any	golden output differs on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-darwin
+src/cleanup/cleanup_milter_test2	darwin	any	golden output differs on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-darwin
+src/cleanup/cleanup_milter_test3	darwin	any	golden output differs on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-darwin
+src/cleanup/cleanup_milter_test4	darwin	any	golden output differs on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-darwin
+src/cleanup/cleanup_milter_test5	darwin	any	golden output differs on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-darwin
+src/cleanup/cleanup_milter_test6a	darwin	any	golden output differs on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-darwin
+src/cleanup/cleanup_milter_test6b	darwin	any	golden output differs on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-darwin
+src/cleanup/cleanup_milter_test6c	darwin	any	golden output differs on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-darwin
+src/cleanup/cleanup_milter_test7	darwin	any	golden output differs on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-darwin
+src/cleanup/cleanup_milter_test8	darwin	any	golden output differs on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-darwin
+src/cleanup/cleanup_milter_test9	darwin	any	golden output differs on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-darwin
+src/dns/dns_rr_eq_sa_test	darwin	any	golden output differs on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-darwin
+src/dns/dns_sa_to_rr_test	darwin	any	golden output differs on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-darwin
+src/global/fold_addr_test	darwin	any	golden output differs on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-darwin
 src/global/mail_addr_crunch_test	darwin	shared	test binary aborts on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#crash-darwin
-src/global/mail_addr_find_test	darwin	shared	test binary segfaults on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#crash-darwin
-src/global/mail_addr_map_test	darwin	shared	test binary segfaults on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#crash-darwin
+src/global/mail_addr_find_test	darwin	any	test binary segfaults on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#crash-darwin
+src/global/mail_addr_map_test	darwin	any	test binary segfaults on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#crash-darwin
 src/global/maps_test	darwin	shared	test binary aborts on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#crash-darwin
 src/global/namadr_list_test	darwin	shared	test binary aborts on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#crash-darwin
 src/global/resolve_local_test	darwin	shared	test binary aborts on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#crash-darwin
-src/global/test_dict_sqlite	darwin	shared	test fails on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#red-darwin
-src/global/test_nbdb_surrogate	darwin	shared	test fails on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#red-darwin
-src/global/test_pol_stats	darwin	shared	test fails on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#red-darwin
-src/postalias/fail_test	darwin	shared	test binary aborts on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#crash-darwin
+src/global/test_dict_sqlite	darwin	any	test fails on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#red-darwin
+src/global/test_nbdb_surrogate	darwin	any	test fails on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#red-darwin
+src/global/test_pol_stats	darwin	any	test fails on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#red-darwin
+src/postalias/fail_test	darwin	any	test binary aborts on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#crash-darwin
 src/postalias/mode_conflict_test	darwin	shared	test binary aborts on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#crash-darwin
-src/postalias/test1	darwin	shared	test fails on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#red-darwin
-src/postalias/test2	darwin	shared	test fails on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#red-darwin
+src/postalias/test1	darwin	any	test fails on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#red-darwin
+src/postalias/test2	darwin	any	test fails on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#red-darwin
 src/postcat/b_test	darwin	shared	test binary aborts on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#crash-darwin
 src/postcat/bh_test	darwin	shared	test binary aborts on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#crash-darwin
-src/postcat/default_test	darwin	shared	test binary aborts on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#crash-darwin
-src/postcat/e_test	darwin	shared	test binary aborts on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#crash-darwin
-src/postcat/eb_test	darwin	shared	test binary aborts on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#crash-darwin
-src/postcat/ebh_test	darwin	shared	test binary aborts on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#crash-darwin
-src/postcat/eh_test	darwin	shared	test binary aborts on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#crash-darwin
+src/postcat/default_test	darwin	any	test binary aborts on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#crash-darwin
+src/postcat/e_test	darwin	any	test binary aborts on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#crash-darwin
+src/postcat/eb_test	darwin	any	test binary aborts on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#crash-darwin
+src/postcat/ebh_test	darwin	any	test binary aborts on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#crash-darwin
+src/postcat/eh_test	darwin	any	test binary aborts on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#crash-darwin
 src/postcat/h_test	darwin	shared	test binary aborts on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#crash-darwin
-src/postmap/fail_test	darwin	shared	test binary aborts on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#crash-darwin
-src/postmap/file_test	darwin	shared	test fails on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#red-darwin
-src/postmap/lmdb_abb_test	darwin	shared	golden output differs on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-darwin
+src/postmap/fail_test	darwin	any	test binary aborts on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#crash-darwin
+src/postmap/file_test	darwin	any	test fails on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#red-darwin
+src/postmap/lmdb_abb_test	darwin	any	golden output differs on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-darwin
 src/postmap/mode_conflict_test	darwin	shared	test binary aborts on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#crash-darwin
-src/postmap/quote_test	darwin	shared	test fails on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#red-darwin
-src/postmap/test1	darwin	shared	test fails on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#red-darwin
-src/postmap/test2	darwin	shared	test fails on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#red-darwin
-src/postmulti/config_dir_test	darwin	shared	golden output differs on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-darwin
-src/postmulti/json_single_test	darwin	shared	golden output differs on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-darwin
-src/postmulti/single_test	darwin	shared	golden output differs on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-darwin
-src/proxymap/file_name_works	darwin	shared	golden output differs on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-darwin
-src/proxymap/ignores_non_dictionary_form	darwin	shared	golden output differs on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-darwin
-src/proxymap/proxy_read_map_works_for_both	darwin	shared	golden output differs on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-darwin
-src/proxymap/proxy_read_map_works_for_proxied	darwin	shared	golden output differs on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-darwin
-src/proxymap/proxy_write_works	darwin	shared	golden output differs on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-darwin
-src/proxymap/smtpd_restriction_classes_works	darwin	shared	golden output differs on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-darwin
-src/smtp/smtp_map11_test	darwin	shared	test binary segfaults on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#crash-darwin
-src/smtp/test_smtp_reqtls_policy	darwin	shared	test fails on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#red-darwin
-src/smtp/test_smtp_tls_policy	darwin	shared	test fails on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#red-darwin
-src/smtpd/smtpd_error_test	darwin	shared	golden output differs on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-darwin
-src/smtpd/test_smtpd_peer	darwin	shared	test fails on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#red-darwin
-src/tls/tls_certkey_tests	darwin	shared	test fails on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#red-darwin
-src/tls/tls_dane_tests	darwin	shared	test fails on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#red-darwin
-src/trivial-rewrite/transport_test	darwin	shared	test fails on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#red-darwin
-src/util/casefold_test	darwin	shared	golden output differs on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-darwin
+src/postmap/quote_test	darwin	any	test fails on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#red-darwin
+src/postmap/test1	darwin	any	test fails on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#red-darwin
+src/postmap/test2	darwin	any	test fails on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#red-darwin
+src/postmulti/config_dir_test	darwin	any	golden output differs on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-darwin
+src/postmulti/json_single_test	darwin	any	golden output differs on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-darwin
+src/postmulti/single_test	darwin	any	golden output differs on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-darwin
+src/proxymap/file_name_works	darwin	any	golden output differs on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-darwin
+src/proxymap/ignores_non_dictionary_form	darwin	any	golden output differs on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-darwin
+src/proxymap/proxy_read_map_works_for_both	darwin	any	golden output differs on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-darwin
+src/proxymap/proxy_read_map_works_for_proxied	darwin	any	golden output differs on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-darwin
+src/proxymap/proxy_write_works	darwin	any	golden output differs on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-darwin
+src/proxymap/smtpd_restriction_classes_works	darwin	any	golden output differs on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-darwin
+src/smtp/smtp_map11_test	darwin	any	test binary segfaults on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#crash-darwin
+src/smtp/test_smtp_reqtls_policy	darwin	any	test fails on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#red-darwin
+src/smtp/test_smtp_tls_policy	darwin	any	test fails on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#red-darwin
+src/smtpd/smtpd_error_test	darwin	any	golden output differs on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-darwin
+src/smtpd/test_smtpd_peer	darwin	any	test fails on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#red-darwin
+src/tls/tls_certkey_tests	darwin	any	test fails on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#red-darwin
+src/tls/tls_dane_tests	darwin	any	test fails on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#red-darwin
+src/trivial-rewrite/transport_test	darwin	any	test fails on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#red-darwin
+src/util/casefold_test	darwin	any	golden output differs on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-darwin
 src/util/dict_debug_test	darwin	shared	test binary aborts on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#crash-darwin
-src/util/dict_thash_test	darwin	shared	golden output differs on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-darwin
+src/util/dict_thash_test	darwin	any	golden output differs on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-darwin
 src/util/dict_utf8_test	darwin	shared	test binary aborts on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#crash-darwin
-src/util/midna_domain_test	darwin	shared	test fails on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#red-darwin
-src/util/strcasecmp_utf8_test	darwin	shared	golden output differs on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-darwin
-src/util/test_ossl_digest	darwin	shared	test fails on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#red-darwin
-src/util/timecmp_test	darwin	shared	test binary aborts on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#crash-darwin
-src/util/unescape_test	darwin	shared	golden output differs on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-darwin
+src/util/midna_domain_test	darwin	any	test fails on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#red-darwin
+src/util/strcasecmp_utf8_test	darwin	any	golden output differs on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-darwin
+src/util/test_ossl_digest	darwin	any	test fails on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#red-darwin
+src/util/timecmp_test	darwin	any	test binary aborts on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#crash-darwin
+src/util/unescape_test	darwin	any	golden output differs on macOS (measured 2026-12-11, see tests/KNOWN-ISSUES.md)	#golden-darwin

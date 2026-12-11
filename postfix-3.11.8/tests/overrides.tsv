@@ -1,6 +1,6 @@
 # key	kind	protocol	lane	requires
 src/cleanup/test_cleanup_envelope	program	exit	serial	-
-src/cleanup/test_cleanup_message	program	exit	serial	-
+src/cleanup/test_cleanup_message	program	exit	serial	shared
 src/dns/dns_rr_tests	program	exit	serial	-
 src/dns/dnsbl_ttl_127.0.0.1_bind_ncache_test	golden	exit	serial	network
 src/dns/dnsbl_ttl_127.0.0.1_bind_plain_test	golden	exit	serial	network
@@ -28,13 +28,13 @@ src/global/test_dict_sqlite	program	exit	serial	-
 src/global/test_ehlo_mask	program	exit	serial	-
 src/global/test_haproxy_srvr	program	exit	serial	-
 src/global/test_login_sender_match	program	exit	serial	-
-src/global/test_nbdb_redirect	program	exit	serial	-
+src/global/test_nbdb_redirect	program	exit	serial	shared
 src/global/test_nbdb_surrogate	program	exit	serial	-
-src/global/test_nbdb_util	program	exit	serial	-
+src/global/test_nbdb_util	program	exit	serial	shared
 src/global/test_pol_stats	program	exit	serial	-
 src/global/test_sendopts	program	exit	serial	-
-src/nbdb_reindexd/test_nbdb_index_as	program	exit	serial	-
-src/nbdb_reindexd/test_nbdb_process	program	exit	serial	-
+src/nbdb_reindexd/test_nbdb_index_as	program	exit	serial	shared
+src/nbdb_reindexd/test_nbdb_process	program	exit	serial	shared
 src/nbdb_reindexd/test_nbdb_safe	program	exit	serial	-
 src/nbdb_reindexd/test_nbdb_sniffer	program	exit	serial	-
 src/postalias/fail_test	script	exit	serial	-

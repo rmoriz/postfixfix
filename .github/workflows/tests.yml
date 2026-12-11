@@ -1,0 +1,110 @@
+name: tests
+
+# Pinned images, not -latest: the committed baseline in
+# postfix-3.11.8/tests/known-issues.tsv is measured on these exact libc and
+# package versions, so a runner upgrade cannot silently change the verdict.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+defaults:
+  run:
+    working-directory: postfix-3.11.8
+
+jobs:
+  check:
+    name: check (${{ matrix.os }}, ${{ matrix.config }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            config: shared
+          - os: ubuntu-24.04
+            config: static
+          - os: macos-14
+            config: shared
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install build dependencies (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential m4 libpcre2-dev libssl-dev libdb-dev \
+            libnsl-dev libsasl2-dev libsqlite3-dev liblmdb-dev bzip2
+
+      - name: Install build dependencies (macOS)
+        if: runner.os == 'macOS'
+        run: brew install pcre2
+
+      - name: Configure
+        run: |
+          if [ '${{ matrix.config }}' = shared ]; then
+            make makefiles shared=yes dynamicmaps=no
+          else
+            make makefiles
+          fi
+
+      - name: Build
+        run: make -j"$(getconf _NPROCESSORS_ONLN)"
+
+      - name: Manifest is up to date
+        if: runner.os == 'Linux'
+        run: ./tests/mkmanifest --check
+
+      - name: Check
+        run: make check JOBS="$(getconf _NPROCESSORS_ONLN)"
+
+      - name: Upload results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: results-${{ matrix.os }}-${{ matrix.config }}
+          path: postfix-3.11.8/tests/results/
+          if-no-files-found: ignore
+
+  shipping-build:
+    name: shipping build (shared, dynamicmaps)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential m4 libpcre2-dev libssl-dev libdb-dev \
+            libnsl-dev libsasl2-dev libsqlite3-dev liblmdb-dev bzip2
+      - name: Configure and build
+        run: |
+          make makefiles shared=yes dynamicmaps=yes
+          make -j"$(getconf _NPROCESSORS_ONLN)"
+
+  baseline:
+    name: baseline producer (manual)
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential m4 libpcre2-dev libssl-dev libdb-dev \
+            libnsl-dev libsasl2-dev libsqlite3-dev liblmdb-dev bzip2
+      - name: Configure and build
+        run: |
+          make makefiles shared=yes dynamicmaps=no
+          make -j"$(getconf _NPROCESSORS_ONLN)"
+      - name: Emit known-issues rows
+        run: |
+          echo '### Linux / shared baseline rows' >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          ./tests/run -j"$(getconf _NPROCESSORS_ONLN)" --emit-baseline \
+            | sed 's/^\([^\t]*\)\tany\t/\1\tlinux\t/' >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
