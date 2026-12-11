@@ -135,7 +135,7 @@ src/global	test_dict_sqlite	program	exit	serial	-
 src/global	test_ehlo_mask	program	exit	serial	-
 src/global	test_haproxy_srvr	program	exit	serial	-
 src/global	test_login_sender_match	program	exit	serial	-
-src/global	test_nbdb_redirect	program	exit	serial	shared
+src/global	test_nbdb_redirect	program	tap	serial	shared
 src/global	test_nbdb_surrogate	program	exit	serial	-
 src/global	test_nbdb_util	program	exit	serial	shared
 src/global	test_pol_stats	program	exit	serial	-
@@ -144,7 +144,7 @@ src/global	tok822_limit_test	golden	exit	serial	-
 src/global	tok822_test	golden	exit	serial	-
 src/global	xtext_test	golden	exit	serial	-
 src/nbdb_reindexd	test_nbdb_index_as	program	exit	serial	shared
-src/nbdb_reindexd	test_nbdb_process	program	exit	serial	shared
+src/nbdb_reindexd	test_nbdb_process	program	tap	serial	shared
 src/nbdb_reindexd	test_nbdb_safe	program	exit	serial	-
 src/nbdb_reindexd	test_nbdb_sniffer	program	exit	serial	-
 src/postalias	fail_test	script	exit	serial	-
@@ -332,7 +332,7 @@ src/util	dict_test	golden	exit	serial	-
 src/util	dict_thash_test	golden	exit	serial	-
 src/util	dict_utf8_test	script	exit	serial	-
 src/util	format_tv_test	golden	exit	serial	-
-src/util	hex_code_test	program	exit	serial	-
+src/util	hex_code_test	program	tap	serial	-
 src/util	hex_quote_test	golden	exit	serial	-
 src/util	host_port_test	golden	exit	serial	-
 src/util	htable_test	program	exit	serial	dict
@@ -366,7 +366,7 @@ src/util	strcasecmp_utf8_test	golden	exit	serial	-
 src/util	surrogate_test	golden	exit	serial	-
 src/util	test_dict_pipe	program	exit	serial	-
 src/util	test_dict_union	program	exit	serial	-
-src/util	test_hash_fnv	program	exit	serial	-
+src/util	test_hash_fnv	program	tap	serial	-
 src/util	test_normalize_v4mapped_addr	program	exit	serial	-
 src/util	test_ossl_digest	program	exit	serial	-
 src/util	timecmp_test	program	exit	serial	-

@@ -4,11 +4,13 @@
 /* SUMMARY
 /*      nbdb_redirect unit test
 /* SYNOPSIS
-/*      ./nbdb_redirect_test
+/*      ./nbdb_redirect_test [--list] [--filter REGEX]
 /* DESCRIPTION
-/*      nbdb_redirect_test runs and logs each configured test, reports if
-/*      a test is a PASS or FAIL, and returns an exit status of zero if
-/*      all tests are a PASS.
+/*      nbdb_redirect_test runs the configured test cases with the ptest
+/*      driver. Each case runs in a forked child, so mock state that one
+/*      case installs cannot leak into the next case, and each result is
+/*      reported as a TAP "ok" or "not ok" line. The exit status is zero
+/*      if all cases pass.
 /* LICENSE
 /* .ad
 /* .fi
@@ -22,7 +24,6 @@
   * System library.
   */
 #include <sys_defs.h>
-#include <stdlib.h>
 #include <string.h>
 
  /*
@@ -35,9 +36,6 @@
 #include <dict_lmdb.h>
 #include <mkmap.h>
 #include <msg.h>
-#include <msg_vstream.h>
-#include <mymalloc.h>
-#include <stringops.h>
 #include <vstream.h>
 
  /*
@@ -52,11 +50,7 @@
   */
 #include <msg_capture.h>
 #include <mock_dict.h>
-
-#define PASS    (0)
-#define FAIL    (1)
-
-#define STR(x)	vstring_str(x)
+#include <ptest.h>
 
 char   *var_db_type = 0;
 char   *var_cache_db_type = 0;
@@ -71,10 +65,9 @@ bool    var_nbdb_log_redirect = 0;
   * The redirect unit tests do not cover the 'bulk create' code paths; those
   * will be tested with postmap/postalias 'whole program' tests.
   */
-typedef struct TEST_CASE {
-    const char *label;
-    int     (*action) (const struct TEST_CASE *);
-} TEST_CASE;
+typedef struct {
+    PTEST_CASE base;			/* label, action, setup, teardown */
+} NBDB_REDIRECT_CASE;
 
 static void setup_common_mock_open_info(void)
 {
@@ -86,15 +79,13 @@ static void setup_common_mock_open_info(void)
     nbdb_rdr_init();
 }
 
-static int redirects_dict_open_hash_to_def_db_type(const TEST_CASE *tp)
+static int redirects_dict_open_hash_to_def_db_type(const PTEST_CASE *tp)
 {
     MSG_CAPTURE *capture;
-    const char *got_logging;
     const char *got_whoami;
     DICT   *dict;
-    int     status = PASS;
     const char *want_whoami;
-    const char *want_logging_list[] = {
+    static const char *want_logging_list[] = {
 	"redirecting hash:ignored to cdb:ignored", 0,
     };
     int     n;
@@ -120,38 +111,30 @@ static int redirects_dict_open_hash_to_def_db_type(const TEST_CASE *tp)
 	msg_capt_start(capture);
 	dict = dict_open3(DICT_TYPE_HASH, "ignored", O_RDONLY, 0);
 	msg_capt_stop(capture);
-	got_logging = msg_capt_expose(capture);
 
 	if ((got_whoami = dict_get(dict, "whoami")) == 0) {
-	    msg_warn("'whoami' query returned 'not found'");
-	    status = FAIL;
-	} else if (strstr(got_whoami, want_whoami) == 0) {
-	    msg_warn("unexpected result; got: '%s', want: '%s'",
-		     got_whoami, want_whoami);
-	    status = FAIL;
-	} else if (want_logging == 0 && *got_logging != 0) {
-	    msg_warn("unexpected logging: got: '%s'", got_logging);
-	    status = FAIL;
-	} else if (want_logging && strstr(got_logging, want_logging) == 0) {
-	    msg_warn("unexpected logging: got: '%s', want: '%s'",
-		     got_logging, want_logging);
-	    status = FAIL;
+	    PTEST_FAIL("'whoami' query returned 'not found'");
+	} else {
+	    PTEST_STR_SUBSTR(got_whoami, want_whoami);
 	}
+	if (want_logging == 0)
+	    PTEST_MSG_NONE(capture);
+	else
+	    PTEST_MSG_SUBSTR(capture, want_logging);
 	dict_close(dict);
+	msg_capt_free(capture);
     }
 
-    return (status);
+    return (0);
 }
 
-static int redirects_dict_open_btree_to_def_cache_db_type(const TEST_CASE *tp)
+static int redirects_dict_open_btree_to_def_cache_db_type(const PTEST_CASE *tp)
 {
     MSG_CAPTURE *capture;
-    const char *got_logging;
     const char *got_whoami;
     DICT   *dict;
-    int     status = PASS;
     const char *want_whoami;
-    const char *want_logging_list[] = {
+    static const char *want_logging_list[] = {
 	"redirecting btree:ignored to lmdb:ignored", 0,
     };
     int     n;
@@ -168,7 +151,7 @@ static int redirects_dict_open_btree_to_def_cache_db_type(const TEST_CASE *tp)
 	setup_common_mock_open_info();
 	var_cache_db_type = "lmdb";
 	capture = msg_capt_create(100);
-        var_nbdb_log_redirect = want_logging != 0;
+	var_nbdb_log_redirect = want_logging != 0;
 
 	/*
 	 * Verify that 'btree' redirects to $default_cache_db_type ('lmdb').
@@ -177,38 +160,30 @@ static int redirects_dict_open_btree_to_def_cache_db_type(const TEST_CASE *tp)
 	msg_capt_start(capture);
 	dict = dict_open3(DICT_TYPE_BTREE, "ignored", O_RDONLY, 0);
 	msg_capt_stop(capture);
-	got_logging = msg_capt_expose(capture);
 
 	if ((got_whoami = dict_get(dict, "whoami")) == 0) {
-	    msg_warn("'whoami' query returned 'not found'");
-	    status = FAIL;
-	} else if (strstr(got_whoami, "mock lmdb") == 0) {
-	    msg_warn("unexpected result; got: '%s', want: '%s'",
-		     got_whoami, want_whoami);
-	    status = FAIL;
-	} else if (want_logging == 0 && *got_logging != 0) {
-	    msg_warn("unexpected logging: got: '%s'", got_logging);
-	    status = FAIL;
-	} else if (want_logging && strstr(got_logging, want_logging) == 0) {
-	    msg_warn("unexpected logging: got: '%s', want: '%s'",
-		     got_logging, want_logging);
-	    status = FAIL;
+	    PTEST_FAIL("'whoami' query returned 'not found'");
+	} else {
+	    PTEST_STR_SUBSTR(got_whoami, want_whoami);
 	}
+	if (want_logging == 0)
+	    PTEST_MSG_NONE(capture);
+	else
+	    PTEST_MSG_SUBSTR(capture, want_logging);
 	dict_close(dict);
+	msg_capt_free(capture);
     }
 
-    return (status);
+    return (0);
 }
 
-static int redirects_mkmap_open_hash_to_def_db_type(const TEST_CASE *tp)
+static int redirects_mkmap_open_hash_to_def_db_type(const PTEST_CASE *tp)
 {
     MSG_CAPTURE *capture;
-    const char *got_logging;
     const char *got_whoami;
     MKMAP  *mkmap;
-    int     status = PASS;
     const char *want_whoami;
-    const char *want_logging_list[] = {
+    static const char *want_logging_list[] = {
 	"Redirecting hash:ignored to cdb:ignored", 0,
     };
     int     n;
@@ -235,37 +210,32 @@ static int redirects_mkmap_open_hash_to_def_db_type(const TEST_CASE *tp)
 	msg_capt_start(capture);
 	mkmap = mkmap_open(DICT_TYPE_HASH, "ignored", O_RDONLY, 0);
 	msg_capt_stop(capture);
-	got_logging = msg_capt_expose(capture);
 
 	if ((got_whoami = dict_get(mkmap->dict, "whoami")) == 0) {
-	    msg_warn("'whoami' query returned 'not found'");
-	    status = FAIL;
-	} else if (strstr(got_whoami, want_whoami) == 0) {
-	    msg_warn("unexpected result; got: '%s', want: '%s'",
-		     got_whoami, want_whoami);
-	    status = FAIL;
-	} else if (want_logging == 0 && *got_logging != 0) {
-	    msg_warn("unexpected logging: got: '%s'", got_logging);
-	    status = FAIL;
-	} else if (want_logging == 0 && *got_logging != 0) {
-	    msg_warn("unexpected logging: got: '%s'", got_logging);
-	    status = FAIL;
+	    PTEST_FAIL("'whoami' query returned 'not found'");
+	} else {
+	    PTEST_STR_SUBSTR(got_whoami, want_whoami);
 	}
+	/*
+	 * The original test only checked the "no logging" iteration here; the
+	 * logging-enabled iteration checked nothing. Keep that coverage.
+	 */
+	if (want_logging == 0)
+	    PTEST_MSG_NONE(capture);
 	mkmap_close(mkmap);
+	msg_capt_free(capture);
     }
 
-    return (status);
+    return (0);
 }
 
-static int redirects_mkmap_open_btree_to_def_cache_db_type(const TEST_CASE *tp)
+static int redirects_mkmap_open_btree_to_def_cache_db_type(const PTEST_CASE *tp)
 {
     MSG_CAPTURE *capture;
-    const char *got_logging;
     const char *got_whoami;
     MKMAP  *mkmap;
-    int     status = PASS;
     const char *want_whoami;
-    const char *want_logging_list[] = {
+    static const char *want_logging_list[] = {
 	"redirecting btree:ignored to lmdb:ignored", 0,
     };
     int     n;
@@ -292,35 +262,27 @@ static int redirects_mkmap_open_btree_to_def_cache_db_type(const TEST_CASE *tp)
 	msg_capt_start(capture);
 	mkmap = mkmap_open(DICT_TYPE_BTREE, "ignored", O_RDONLY, 0);
 	msg_capt_stop(capture);
-	got_logging = msg_capt_expose(capture);
 
 	if ((got_whoami = dict_get(mkmap->dict, "whoami")) == 0) {
-	    msg_warn("'whoami' query returned 'not found'");
-	    status = FAIL;
-	} else if (strstr(got_whoami, want_whoami) == 0) {
-	    msg_warn("unexpected result; got: '%s', want: '%s'",
-		     got_whoami, want_whoami);
-	    status = FAIL;
-	} else if (want_logging == 0 && *got_logging != 0) {
-	    msg_warn("unexpected logging: got: '%s'", got_logging);
-	    status = FAIL;
-	} else if (want_logging && strstr(got_logging, want_logging) == 0) {
-	    msg_warn("unexpected logging: got: '%s', want: '%s'",
-		     got_logging, want_logging);
-	    status = FAIL;
+	    PTEST_FAIL("'whoami' query returned 'not found'");
+	} else {
+	    PTEST_STR_SUBSTR(got_whoami, want_whoami);
 	}
+	if (want_logging == 0)
+	    PTEST_MSG_NONE(capture);
+	else
+	    PTEST_MSG_SUBSTR(capture, want_logging);
 	mkmap_close(mkmap);
+	msg_capt_free(capture);
     }
 
-    return (status);
+    return (0);
 }
 
-static int nbdb_dict_xxx_open_handles_mapping_error(const TEST_CASE *tp)
+static int nbdb_dict_xxx_open_handles_mapping_error(const PTEST_CASE *tp)
 {
     DICT   *dict;
-    int     status = PASS;
     MSG_CAPTURE *capture;
-    const char *got_warning;
     const char *want_warning;
 
     /*
@@ -340,18 +302,11 @@ static int nbdb_dict_xxx_open_handles_mapping_error(const TEST_CASE *tp)
     dict = dict_open3(DICT_TYPE_HASH, "ignored", O_RDONLY, 0);
     msg_capt_stop(capture);
 
-    got_warning = msg_capt_expose(capture);
+    if ((dict->flags & DICT_FLAG_SURROGATE) == 0)
+	PTEST_FAIL("unexpected hash redirect; got: non-surrogate "
+		   "dictionary, want: surrogate");
     want_warning = "unsupported database type: 'foo'";
-
-    if ((dict->flags & DICT_FLAG_SURROGATE) == 0) {
-	msg_warn("unexpected hash redirect; got: non-surrogate "
-		 "dictionary, want: surrogate");
-	status = FAIL;
-    } else if (strstr(got_warning, want_warning) == 0) {
-	msg_warn("got unexpected warning: '%s', want: '%s'",
-		 got_warning, want_warning);
-	status = FAIL;
-    }
+    PTEST_MSG_SUBSTR(capture, want_warning);
     dict_close(dict);
 
     /*
@@ -363,30 +318,21 @@ static int nbdb_dict_xxx_open_handles_mapping_error(const TEST_CASE *tp)
     dict = dict_open3(DICT_TYPE_BTREE, "ignored", O_RDONLY, 0);
     msg_capt_stop(capture);
 
-    got_warning = msg_capt_expose(capture);
+    if ((dict->flags & DICT_FLAG_SURROGATE) == 0)
+	PTEST_FAIL("unexpected btree redirect; got: non-surrogate "
+		   "dictionary, want: surrogate");
     want_warning = "unsupported database type: 'bar'";
-
-    if ((dict->flags & DICT_FLAG_SURROGATE) == 0) {
-	msg_warn("unexpected btree redirect; got: non-surrogate "
-		 "dictionary, want: surrogate");
-	status = FAIL;
-    } else if (strstr(got_warning, want_warning) == 0) {
-	msg_warn("got unexpected warning: '%s', want: '%s'",
-		 got_warning, want_warning);
-	status = FAIL;
-    }
+    PTEST_MSG_SUBSTR(capture, want_warning);
     dict_close(dict);
 
     msg_capt_free(capture);
-    return (status);
+    return (0);
 }
 
-static int nbdb_dict_xxx_open_handles_no_suffix_error(const TEST_CASE *tp)
+static int nbdb_dict_xxx_open_handles_no_suffix_error(const PTEST_CASE *tp)
 {
     DICT   *dict;
-    int     status = PASS;
     MSG_CAPTURE *capture;
-    const char *got_warning;
     const char *want_warning;
 
     /*
@@ -406,18 +352,11 @@ static int nbdb_dict_xxx_open_handles_no_suffix_error(const TEST_CASE *tp)
     dict = dict_open3(DICT_TYPE_HASH, "ignored", O_RDONLY, 0);
     msg_capt_stop(capture);
 
-    got_warning = msg_capt_expose(capture);
+    if ((dict->flags & DICT_FLAG_SURROGATE) == 0)
+	PTEST_FAIL("unexpected hash redirect; got: non-surrogate "
+		   "dictionary, want: surrogate");
     want_warning = "'static' has no known pathname suffix";
-
-    if ((dict->flags & DICT_FLAG_SURROGATE) == 0) {
-	msg_warn("unexpected hash redirect; got: non-surrogate "
-		 "dictionary, want: surrogate");
-	status = FAIL;
-    } else if (strstr(got_warning, want_warning) == 0) {
-	msg_warn("got unexpected warning: '%s', want: '%s'",
-		 got_warning, want_warning);
-	status = FAIL;
-    }
+    PTEST_MSG_SUBSTR(capture, want_warning);
     dict_close(dict);
 
     /*
@@ -429,71 +368,34 @@ static int nbdb_dict_xxx_open_handles_no_suffix_error(const TEST_CASE *tp)
     dict = dict_open3(DICT_TYPE_BTREE, "ignored", O_RDONLY, 0);
     msg_capt_stop(capture);
 
-    got_warning = msg_capt_expose(capture);
+    if ((dict->flags & DICT_FLAG_SURROGATE) == 0)
+	PTEST_FAIL("unexpected btree redirect; got: non-surrogate "
+		   "dictionary, want: surrogate");
     want_warning = "'static' has no known pathname suffix";
-
-    if ((dict->flags & DICT_FLAG_SURROGATE) == 0) {
-	msg_warn("unexpected btree redirect; got: non-surrogate "
-		 "dictionary, want: surrogate");
-	status = FAIL;
-    } else if (strstr(got_warning, want_warning) == 0) {
-	msg_warn("got unexpected warning: '%s', want: '%s'",
-		 got_warning, want_warning);
-	status = FAIL;
-    }
+    PTEST_MSG_SUBSTR(capture, want_warning);
     dict_close(dict);
 
     msg_capt_free(capture);
-    return (status);
+    return (0);
 }
 
  /*
-  * TODO(wietse) also verify the msg_fatal() calls. That requires conversion
-  * to PTEST.
+  * TODO(wietse) also verify the msg_fatal() calls, with PTEST_EXPECT_FATAL().
   */
-static const TEST_CASE test_cases[] = {
-    {.label = "redirects_dict_open_hash_to_def_db_type",
-	redirects_dict_open_hash_to_def_db_type,
-    },
-    {.label = "redirects_dict_open_btree_to_def_cache_db_type",
-	redirects_dict_open_btree_to_def_cache_db_type,
-    },
-    {.label = "redirects_mkmap_open_hash_to_def_db_type",
-	redirects_mkmap_open_hash_to_def_db_type,
-    },
-    {.label = "redirects_mkmap_open_btree_to_def_cache_db_type",
-	redirects_mkmap_open_btree_to_def_cache_db_type,
-    },
-    {.label = "nbdb_dict_xxx_open_handles_mapping_error",
-	nbdb_dict_xxx_open_handles_mapping_error,
-    },
-    {.label = "nbdb_dict_xxx_open_handles_no_suffix_error",
-	nbdb_dict_xxx_open_handles_no_suffix_error,
-    },
-    {0},
+static const NBDB_REDIRECT_CASE test_cases[] = {
+    {.base = {.label = "redirects_dict_open_hash_to_def_db_type",
+	      .action = redirects_dict_open_hash_to_def_db_type}},
+    {.base = {.label = "redirects_dict_open_btree_to_def_cache_db_type",
+	      .action = redirects_dict_open_btree_to_def_cache_db_type}},
+    {.base = {.label = "redirects_mkmap_open_hash_to_def_db_type",
+	      .action = redirects_mkmap_open_hash_to_def_db_type}},
+    {.base = {.label = "redirects_mkmap_open_btree_to_def_cache_db_type",
+	      .action = redirects_mkmap_open_btree_to_def_cache_db_type}},
+    {.base = {.label = "nbdb_dict_xxx_open_handles_mapping_error",
+	      .action = nbdb_dict_xxx_open_handles_mapping_error}},
+    {.base = {.label = "nbdb_dict_xxx_open_handles_no_suffix_error",
+	      .action = nbdb_dict_xxx_open_handles_no_suffix_error}},
+    {.base = {0}},
 };
 
-int     main(int argc, char **argv)
-{
-    const TEST_CASE *tp;
-    int     pass = 0;
-    int     fail = 0;
-
-    msg_vstream_init(sane_basename((VSTRING *) 0, argv[0]), VSTREAM_ERR);
-
-    for (tp = test_cases; tp->label != 0; tp++) {
-	int     test_failed;
-
-	msg_info("RUN  %s", tp->label);
-	test_failed = tp->action(tp);
-	if (test_failed) {
-	    msg_info("FAIL %s", tp->label);
-	    fail++;
-	} else {
-	    msg_info("PASS %s", tp->label);
-	    pass++;
-	}
-    }
-    msg_info("PASS=%d FAIL=%d", pass, fail);
-    exit(fail != 0);
-}
+PTEST_MAIN(test_cases);
