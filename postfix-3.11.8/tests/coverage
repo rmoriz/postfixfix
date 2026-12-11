@@ -152,8 +152,12 @@ print "coverage: running the suite\n";
 my $env = "LLVM_PROFILE_FILE='$profdir/%p-%m.profraw'";
 my $run = "cd '$WORK' && env $env ./tests/run "
     . join(' ', map { "'$_'" } @args);
-system($run) == 0
-    or die "the test suite failed; fix the failures before measuring coverage\n";
+# A failing or crashing test still exercises code, and instrumentation can
+# change timing-sensitive behaviour, so a red suite is reported but not fatal.
+if (system($run) != 0) {
+    print STDERR "coverage: the suite reported failures; the report covers "
+	. "what ran (see the log above)\n";
+}
 
 my @raw = glob("$profdir/*.profraw");
 die "no profiles were produced in $profdir\n" unless @raw;
