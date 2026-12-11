@@ -565,8 +565,19 @@ if ($OPT{'emit-baseline'}) {
 print "TAP version 13\n1.." . scalar(@selected) . "\n";
 for my $t (@selected) {
     print tap_line($t), "\n";
+    if ($t->{protocol} eq 'tap') {
+	my $text = slurp("$RESULTS/logs/$t->{dir}/$t->{target}.log");
+	if (defined $text) {
+	    for my $line (split(/\n/, $text)) {
+		next unless $line =~ /^(ok |not ok |1\.\.|#)/;
+		print "  $line\n";
+	    }
+	}
+    }
     if ($t->{status} eq 'fail') {
-	print "$_\n" for log_tail($t, 40);
+	if ($t->{protocol} ne 'tap') {
+	    print "$_\n" for map { "  $_" } log_tail($t, 40);
+	}
 	print "# log: $RESULTS/logs/$t->{dir}/$t->{target}.log\n";
     }
     if ($t->{status} eq 'xpass') {
