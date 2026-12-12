@@ -11,8 +11,8 @@ Baselines measured 2026-12-11:
 |---|---|---|---|---|---|
 | macOS 26 / arm64 / clang 21 | shared | 378 | 292 | 62 | 24 |
 | macOS 26 / arm64 / clang 21 | static | 378 | 303 | 46 | 29 |
-| Ubuntu 24.04 (non-root) | shared | 378 | 327 | 25 | 26 |
-| Ubuntu 24.04 (non-root) | static | 378 | 322 | 25 | 31 |
+| Ubuntu 24.04 (non-root) | shared | 378 | 337 | 15 | 26 |
+| Ubuntu 24.04 (non-root) | static | 378 | 331 | 16 | 31 |
 
 The macOS rows were measured locally on both configurations (46 rows apply to
 both, 16 only to shared).

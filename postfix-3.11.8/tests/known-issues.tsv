@@ -61,13 +61,7 @@ src/util/strcasecmp_utf8_test	darwin	any	golden output differs on macOS (glibc e
 src/util/test_ossl_digest	darwin	any	test fails on macOS (measured 2026-12-12, see tests/KNOWN-ISSUES.md)	#red-darwin
 src/util/timecmp_test	darwin	any	test binary aborts on macOS (measured 2026-12-12, see tests/KNOWN-ISSUES.md)	#crash-darwin
 src/util/unescape_test	darwin	any	golden output differs on macOS (glibc expectations) (measured 2026-12-12, see tests/KNOWN-ISSUES.md)	#golden-darwin
-src/dns/dns_rr_eq_sa_test	linux	any	golden output differs on Linux (glibc expectations) (measured 2026-12-12, see tests/KNOWN-ISSUES.md)	#golden-linux
-src/dns/dns_rr_to_pa_test	linux	any	test fails on Linux (measured 2026-12-12, see tests/KNOWN-ISSUES.md)	#red-linux
-src/dns/dns_rr_to_sa_test	linux	any	test fails on Linux (measured 2026-12-12, see tests/KNOWN-ISSUES.md)	#red-linux
-src/dns/dns_sa_to_rr_test	linux	any	golden output differs on Linux (glibc expectations) (measured 2026-12-12, see tests/KNOWN-ISSUES.md)	#golden-linux
-src/global/fold_addr_test	linux	any	golden output differs on Linux (glibc expectations) (measured 2026-12-12, see tests/KNOWN-ISSUES.md)	#golden-linux
 src/global/mail_addr_crunch_test	linux	any	golden output differs on Linux (glibc expectations) (measured 2026-12-12, see tests/KNOWN-ISSUES.md)	#golden-linux
-src/global/scache_multi_test	linux	shared	test fails on Linux (measured 2026-12-12, see tests/KNOWN-ISSUES.md)	#red-linux
 src/global/test_dict_sqlite	linux	any	test fails on Linux (measured 2026-12-12, see tests/KNOWN-ISSUES.md)	#red-linux
 src/global/test_nbdb_surrogate	linux	static	test fails on Linux (measured 2026-12-12, see tests/KNOWN-ISSUES.md)	#red-linux
 src/global/test_pol_stats	linux	any	test fails on Linux (measured 2026-12-12, see tests/KNOWN-ISSUES.md)	#red-linux
@@ -78,12 +72,8 @@ src/proxymap/proxy_read_map_works_for_both	linux	any	golden output differs on Li
 src/proxymap/proxy_read_map_works_for_proxied	linux	any	golden output differs on Linux (glibc expectations) (measured 2026-12-12, see tests/KNOWN-ISSUES.md)	#golden-linux
 src/proxymap/proxy_write_works	linux	any	golden output differs on Linux (glibc expectations) (measured 2026-12-12, see tests/KNOWN-ISSUES.md)	#golden-linux
 src/proxymap/smtpd_restriction_classes_works	linux	any	golden output differs on Linux (glibc expectations) (measured 2026-12-12, see tests/KNOWN-ISSUES.md)	#golden-linux
-src/smtp/test_smtp_reqtls_policy	linux	any	test fails on Linux (measured 2026-12-12, see tests/KNOWN-ISSUES.md)	#red-linux
 src/smtp/test_smtp_tls_policy	linux	any	test fails on Linux (measured 2026-12-12, see tests/KNOWN-ISSUES.md)	#red-linux
 src/smtpd/smtpd_error_test	linux	any	golden output differs on Linux (glibc expectations) (measured 2026-12-12, see tests/KNOWN-ISSUES.md)	#golden-linux
 src/tls/tls_certkey_tests	linux	any	test fails on Linux (measured 2026-12-12, see tests/KNOWN-ISSUES.md)	#red-linux
 src/tls/tls_dane_tests	linux	any	test fails on Linux (measured 2026-12-12, see tests/KNOWN-ISSUES.md)	#red-linux
-src/util/casefold_test	linux	any	golden output differs on Linux (glibc expectations) (measured 2026-12-12, see tests/KNOWN-ISSUES.md)	#golden-linux
-src/util/midna_domain_test	linux	any	test fails on Linux (measured 2026-12-12, see tests/KNOWN-ISSUES.md)	#red-linux
-src/util/strcasecmp_utf8_test	linux	any	golden output differs on Linux (glibc expectations) (measured 2026-12-12, see tests/KNOWN-ISSUES.md)	#golden-linux
 src/util/test_ossl_digest	linux	any	test fails on Linux (measured 2026-12-12, see tests/KNOWN-ISSUES.md)	#red-linux
