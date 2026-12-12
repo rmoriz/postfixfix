@@ -9,12 +9,27 @@ Baselines measured 2026-12-11:
 
 | platform | config | targets | ok | known-broken | skipped |
 |---|---|---|---|---|---|
-| macOS 26 / arm64 / clang 21 | shared + static | 378 | — | 121 | 24 |
+| macOS 26 / arm64 / clang 21 | shared + static | 378 | 292 | 62 | 24 |
 | Ubuntu 24.04 (non-root) | shared | 378 | 227 | 125 | 26 |
 | Ubuntu 24.04 (non-root) | static | 378 | 221 | 126 | 31 |
 
-The macOS rows were measured locally on both configurations (110 rows apply to
-both, 11 only to shared). The Linux rows were measured in an `ubuntu:24.04`
+The macOS rows were measured locally on both configurations (54 rows apply to
+both, 8 only to shared).
+
+Two things that used to inflate this list are now understood and are **not**
+Postfix defects:
+
+- **Timezone.** 59 macOS targets were failing only because the golden files
+  render queue-file timestamps in `EST5EDT` and the suite was comparing them
+  against the developer's local zone (`CET` here). `tests/run` pins `TZ` for the
+  run now (`TEST_TZ` overrides it), which took macOS from 121 rows to 62 without
+  touching a single expectation.
+- **A duplicate uid on this machine.** 19 of the remaining rows fail with
+  `parameter mail_owner: user postfix has the same user ID 27 as user
+  _postfix`. macOS already has `_postfix` with uid 27, and the local `postfix`
+  user got the same one; Postfix refuses that configuration. This is the
+  developer machine's user database, not the tree, and it does not reproduce in
+  CI. The Linux rows were measured in an `ubuntu:24.04`
 container as a non-root user, which is what the CI runner does; the CI
 `baseline` job regenerates them on the pinned image.
 
@@ -39,11 +54,10 @@ signal and keeps going.
 | `src/util/dict_debug_test`, `dict_utf8_test` | SIGABRT | dictionary map behaviour |
 | `src/smtp/smtp_map11_test` | SIGSEGV | transport map lookup |
 
-The 59 `src/cleanup/*` failures are output mismatches, but they run `postcat`;
-fix the `postcat` abort first and re-measure, because most of them probably
-disappear with it.
+`src/cleanup` is no longer in this list: its 59 rows were the timezone
+artifact described above.
 
-## Golden output differs on macOS — 86 targets
+## Golden output differs on macOS — 8 targets
 
 `src/cleanup` (59), `src/postcat` (partly the abort above), `src/bounce`,
 `src/postmap`, `src/proxymap`, and a few in `src/util` and `src/smtpd`.
@@ -60,7 +74,8 @@ queue-file rendering, and timezone. Two ways out, in order of preference:
 
 The Linux leg in CI is the authority for these.
 
-## Test fails on macOS — 20 targets
+## Test fails on macOS — 13 targets
+
 
 `src/postalias/test1..2`, `src/postmap/test1..2`, `file_test`, `quote_test`,
 `src/bounce/template_test`, `obs_template_test`, `2template_test`,

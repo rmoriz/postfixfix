@@ -54,6 +54,11 @@ FAIL src/util/unescape_test: output mismatch (log: tests/results/logs/src/util/u
 ```
 
 Each target has a full log under `tests/results/logs/<dir>/<target>.log`.
+
+The runner pins `TZ=EST5EDT` for every target: the golden files that render
+queue-file timestamps were produced in that zone, and comparing them against a
+developer's local zone makes 59 targets fail for no reason. If you regenerate
+those expectations in another zone, set `TEST_TZ` to match.
 Failure reasons are classified, and the classes matter:
 
 | reason | meaning |
