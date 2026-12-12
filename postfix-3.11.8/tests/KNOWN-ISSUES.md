@@ -9,12 +9,13 @@ Baselines measured 2026-12-11:
 
 | platform | config | targets | ok | known-broken | skipped |
 |---|---|---|---|---|---|
-| macOS 26 / arm64 / clang 21 | shared + static | 378 | 292 | 62 | 24 |
-| Ubuntu 24.04 (non-root) | shared | 378 | 227 | 125 | 26 |
-| Ubuntu 24.04 (non-root) | static | 378 | 221 | 126 | 31 |
+| macOS 26 / arm64 / clang 21 | shared | 378 | 292 | 62 | 24 |
+| macOS 26 / arm64 / clang 21 | static | 378 | 303 | 46 | 29 |
+| Ubuntu 24.04 (non-root) | shared | 378 | 327 | 25 | 26 |
+| Ubuntu 24.04 (non-root) | static | 378 | 322 | 25 | 31 |
 
-The macOS rows were measured locally on both configurations (54 rows apply to
-both, 8 only to shared).
+The macOS rows were measured locally on both configurations (46 rows apply to
+both, 16 only to shared).
 
 Two things that used to inflate this list are now understood and are **not**
 Postfix defects:
@@ -29,7 +30,13 @@ Postfix defects:
   _postfix`. macOS already has `_postfix` with uid 27, and the local `postfix`
   user got the same one; Postfix refuses that configuration. This is the
   developer machine's user database, not the tree, and it does not reproduce in
-  CI. The Linux rows were measured in an `ubuntu:24.04`
+  CI.
+
+- **No `/etc/postfix/main.cf`.** About 100 Linux targets failed only because the
+  container had neither that file nor the `postfix`/`postdrop` accounts it
+  names, so `postcat` and friends exited before doing anything. The CI jobs now
+  create the accounts and a three-line `main.cf`, which took Linux from 125
+  rows to 25 without changing a test. The Linux rows were measured in an `ubuntu:24.04`
 container as a non-root user, which is what the CI runner does; the CI
 `baseline` job regenerates them on the pinned image.
 
@@ -99,17 +106,15 @@ Spamhaus for `dnsbl_*`.
 
 ## Linux
 
-The Linux baseline is dominated by two classes, and one of them was a harness
-bug worth fixing rather than quarantining: scores of recipes run a
-shared-library binary without `$(SHLIB_ENV)`, so the loader failed with exit
-127 before the test ran. `tests/run` now exports the search path that
-`makedefs` defines, which removed all of those.
+The Linux list used to be dominated by two environment problems that are now
+fixed rather than quarantined: recipes that run a shared-library binary without
+`$(SHLIB_ENV)` (the loader failed with exit 127 before the test ran), and a
+missing `/etc/postfix/main.cf` plus the accounts it names (about 100 targets).
+With both supplied, Linux is down to 25 rows.
 
-What is left is the same shape as macOS: `src/cleanup`, `src/postcat`,
-`src/postmap` and `src/postalias` golden output, plus the four crashes that
-reproduce on both platforms (`mail_addr_find_test`, `mail_addr_map_test`,
-`smtp_map11_test`, and one `cleanup_milter` variant). The `src/postcat` tests
-are worth a look first: they are the root cause of most of `src/cleanup`.
+What is left is a genuine short list: the two address-rewriting segfaults, the
+`smtp_map11_test` segfault, a handful of golden files that differ from the
+glibc expectations, and a few configuration-dependent tests.
 
 ## Backlog
 
