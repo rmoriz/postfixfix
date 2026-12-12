@@ -52,6 +52,35 @@ update tests root_tests:
 
 update: $(META) $(LIBEXEC)
 
+# Run the whole test suite with a TAP summary.  Unlike "make tests", this does
+# not stop at the first failure, and it knows which failures are pre-existing.
+# "make tests" remains as the low-level per-directory escape hatch; see
+# tests/README.md.
+#
+#   make check
+#   make check JOBS=8
+#   make check TESTS=src/util/vstring_test
+#   make check TEST_TIMEOUT=30
+#
+check:
+	./tests/run $(if $(JOBS),-j $(JOBS)) \
+	    $(if $(TESTS),--filter '$(TESTS)') \
+	    $(if $(TEST_TIMEOUT),-t $(TEST_TIMEOUT))
+
+# Measure C coverage of the suite.  Works on a copy of the tree, so the normal
+# build is untouched; see tests/README.md.
+#
+#   make coverage
+#   make coverage JOBS=8 TESTS='src/util/*'
+#
+coverage:
+	./tests/coverage $(if $(JOBS),-j $(JOBS)) \
+	    $(if $(TESTS),--filter '$(TESTS)')
+
+# Regenerate tests/manifest.tsv after adding or removing a test target.
+update-manifest:
+	./tests/mkmanifest
+
 libexec/post-install: conf/post-install
 	rm -f $@ && ln -f $? $@
 

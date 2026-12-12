@@ -193,20 +193,25 @@ VSTRING *hex_decode_opt(VSTRING *result, const char *in, ssize_t len, int flags)
 #ifdef TEST
 
  /*
+  * Test library.
+  */
+#include <ptest.h>
+
+ /*
   * Proof-of-concept test program: convert to hexadecimal and back.
   */
 #define STR(x)	vstring_str(x)
 #define LEN(x)	VSTRING_LEN(x)
 
-typedef struct TEST_CASE {
-    const char *label;			/* identifies test case */
+typedef struct {
+    PTEST_CASE base;
     VSTRING *(*func) (VSTRING *, const char *, ssize_t, int);
     const char *input;			/* input string */
     ssize_t inlen;			/* input size */
     int     flags;			/* flags */
     const char *exp_output;		/* expected output or null */
     ssize_t exp_outlen;			/* expected size */
-} TEST_CASE;
+} HEX_TEST_CASE;
 
 /*
   * The test cases.
@@ -214,127 +219,128 @@ typedef struct TEST_CASE {
 #define OUTPUT_INIT	"thrash:"	/* output buffer initial content */
 #define OUTPUT_INIT_SZ	(sizeof(OUTPUT_INIT) - 1)
 
-static const TEST_CASE test_cases[] = {
-    {"hex_encode_no_options", hex_encode_opt,
-	"this is a test",
-	sizeof("this is a test") - 1,
-	HEX_ENCODE_FLAG_NONE,
-	"7468697320697320612074657374",
-	sizeof("7468697320697320612074657374") - 1,
-    },
-    {"hex_decode_no_options", hex_decode_opt,
-	"7468697320697320612074657374",
-	sizeof("7468697320697320612074657374") - 1,
-	HEX_DECODE_FLAG_NONE,
-	"this is a test",
-	sizeof("this is a test") - 1,
-    },
-    {"hex_decode_no_colon_allow_colon", hex_decode_opt,
-	"7468697320697320612074657374",
-	sizeof("7468697320697320612074657374") - 1,
-	HEX_DECODE_FLAG_ALLOW_COLON,
-	"this is a test",
-	sizeof("this is a test") - 1,
-    },
-    {"hex_encode_appends", hex_encode_opt,
-	"this is a test",
-	sizeof("this is a test") - 1,
-	HEX_ENCODE_FLAG_APPEND,
-	OUTPUT_INIT "7468697320697320612074657374",
-	sizeof(OUTPUT_INIT "7468697320697320612074657374") - 1,
-    },
-    {"hex_encode_with_colon", hex_encode_opt,
-	"this is a test",
-	sizeof("this is a test") - 1,
-	HEX_ENCODE_FLAG_USE_COLON,
-	"74:68:69:73:20:69:73:20:61:20:74:65:73:74",
-	sizeof("74:68:69:73:20:69:73:20:61:20:74:65:73:74") - 1,
-    },
-    {"hex_encode_with_colon_and_append", hex_encode_opt,
-	"this is a test",
-	sizeof("this is a test") - 1,
-	HEX_ENCODE_FLAG_USE_COLON | HEX_ENCODE_FLAG_APPEND,
-	OUTPUT_INIT "74:68:69:73:20:69:73:20:61:20:74:65:73:74",
-	sizeof(OUTPUT_INIT "74:68:69:73:20:69:73:20:61:20:74:65:73:74") - 1,
-    },
-    {"hex_decode_error", hex_decode_opt,
-	"this is a test",
-	sizeof("this is a test") - 1,
-	HEX_DECODE_FLAG_ALLOW_COLON,
-	0,
-	0,
-    },
-    {"hex_encode_to_lowercase", hex_encode_opt,
-	"\377\376\375\374\373\372",
-	sizeof("\377\376\375\374\373\372") - 1,
-	HEX_ENCODE_FLAG_LOWERCASE,
-	"fffefdfcfbfa",
-	sizeof("fffefdfcfbfa") - 1,
-    },
-    {"hex_decode_from_lowercase", hex_decode_opt,
-	"fffefdfcfbfa",
-	sizeof("fffefdfcfbfa") - 1,
-	0,
-	"\377\376\375\374\373\372",
-	sizeof("\377\376\375\374\373\372") - 1,
-    },
-    {"hex_encode_to_uppercase", hex_encode_opt,
-	"\377\376\375\374\373\372",
-	sizeof("\377\376\375\374\373\372") - 1,
-	0,
-	"FFFEFDFCFBFA",
-	sizeof("FFFEFDFCFBFA") - 1,
-    },
-    {"hex_decode_from_uppercase", hex_decode_opt,
-	"FFFEFDFCFBFA",
-	sizeof("FFFEFDFCFBFA") - 1,
-	0,
-	"\377\376\375\374\373\372",
-	sizeof("\377\376\375\374\373\372") - 1,
-    },
-    {0},
-};
+/* case_hex - run one conversion and check the result */
 
-int     main(int unused_argc, char **unused_argv)
+static int case_hex(const PTEST_CASE *tp)
 {
+    const HEX_TEST_CASE *hp = (const HEX_TEST_CASE *) tp;
     VSTRING *buf = vstring_alloc(1);
-    int     pass = 0;
-    int     fail = 0;
-    const TEST_CASE *tp;
+    VSTRING *out;
 
-    for (tp = test_cases; tp->label != 0; tp++) {
-	VSTRING *out;
-	int     ok = 0;
+    vstring_memcpy(buf, OUTPUT_INIT, OUTPUT_INIT_SZ);
+    out = hp->func(buf, hp->input, hp->inlen, hp->flags);
 
-	msg_info("RUN  %s", tp->label);
-	vstring_memcpy(buf, OUTPUT_INIT, OUTPUT_INIT_SZ);
-	out = tp->func(buf, tp->input, tp->inlen, tp->flags);
-	if (out == 0 && tp->exp_output == 0) {
-	    ok = 1;
-	} else if (out != buf) {
-	    msg_warn("got result '%p', want: '%p'",
-		     (void *) out, (void *) buf);
-	} else if (LEN(out) != tp->exp_outlen) {
-	    msg_warn("got result length '%ld', want: '%ld'",
-		     (long) LEN(out), (long) tp->exp_outlen);
-	} else if (memcmp(STR(out), tp->exp_output, tp->exp_outlen) != 0) {
-	    msg_warn("got result '%*s', want: '%*s'",
-		     (int) LEN(out), STR(out),
-		     (int) tp->exp_outlen, tp->exp_output);
-	} else {
-	    ok = 1;
-	}
-	if (ok) {
-	    msg_info("PASS %s", tp->label);
-	    pass++;
-	} else {
-	    msg_info("FAIL %s", tp->label);
-	    fail++;
+    /*
+     * The result is NULL exactly when the input is to be rejected, and it is
+     * the output buffer otherwise. The remaining checks apply to a non-NULL
+     * result only, so that a wrong result pointer is reported instead of
+     * dereferencing a NULL pointer.
+     */
+    if (hp->exp_output == 0) {
+	PTEST_PTR(0, out);
+    } else {
+	PTEST_PTR(buf, out);
+	if (out != 0) {
+	    PTEST_INT(hp->exp_outlen, LEN(out));
+	    PTEST_MEM(hp->exp_output, STR(out), hp->exp_outlen);
 	}
     }
     vstring_free(buf);
-    msg_info("PASS=%d FAIL=%d", pass, fail);
-    return (fail > 0);
+    return (0);
 }
+
+static const HEX_TEST_CASE test_cases[] = {
+    {.base = {.label = "hex_encode_no_options", .action = case_hex},
+     .func = hex_encode_opt,
+     .input = "this is a test",
+     .inlen = sizeof("this is a test") - 1,
+     .flags = HEX_ENCODE_FLAG_NONE,
+     .exp_output = "7468697320697320612074657374",
+     .exp_outlen = sizeof("7468697320697320612074657374") - 1,
+     },
+    {.base = {.label = "hex_decode_no_options", .action = case_hex},
+     .func = hex_decode_opt,
+     .input = "7468697320697320612074657374",
+     .inlen = sizeof("7468697320697320612074657374") - 1,
+     .flags = HEX_DECODE_FLAG_NONE,
+     .exp_output = "this is a test",
+     .exp_outlen = sizeof("this is a test") - 1,
+     },
+    {.base = {.label = "hex_decode_no_colon_allow_colon", .action = case_hex},
+     .func = hex_decode_opt,
+     .input = "7468697320697320612074657374",
+     .inlen = sizeof("7468697320697320612074657374") - 1,
+     .flags = HEX_DECODE_FLAG_ALLOW_COLON,
+     .exp_output = "this is a test",
+     .exp_outlen = sizeof("this is a test") - 1,
+     },
+    {.base = {.label = "hex_encode_appends", .action = case_hex},
+     .func = hex_encode_opt,
+     .input = "this is a test",
+     .inlen = sizeof("this is a test") - 1,
+     .flags = HEX_ENCODE_FLAG_APPEND,
+     .exp_output = OUTPUT_INIT "7468697320697320612074657374",
+     .exp_outlen = sizeof(OUTPUT_INIT "7468697320697320612074657374") - 1,
+     },
+    {.base = {.label = "hex_encode_with_colon", .action = case_hex},
+     .func = hex_encode_opt,
+     .input = "this is a test",
+     .inlen = sizeof("this is a test") - 1,
+     .flags = HEX_ENCODE_FLAG_USE_COLON,
+     .exp_output = "74:68:69:73:20:69:73:20:61:20:74:65:73:74",
+     .exp_outlen = sizeof("74:68:69:73:20:69:73:20:61:20:74:65:73:74") - 1,
+     },
+    {.base = {.label = "hex_encode_with_colon_and_append", .action = case_hex},
+     .func = hex_encode_opt,
+     .input = "this is a test",
+     .inlen = sizeof("this is a test") - 1,
+     .flags = HEX_ENCODE_FLAG_USE_COLON | HEX_ENCODE_FLAG_APPEND,
+     .exp_output = OUTPUT_INIT "74:68:69:73:20:69:73:20:61:20:74:65:73:74",
+     .exp_outlen = sizeof(OUTPUT_INIT "74:68:69:73:20:69:73:20:61:20:74:65:73:74") - 1,
+     },
+    {.base = {.label = "hex_decode_error", .action = case_hex},
+     .func = hex_decode_opt,
+     .input = "this is a test",
+     .inlen = sizeof("this is a test") - 1,
+     .flags = HEX_DECODE_FLAG_ALLOW_COLON,
+     .exp_output = 0,
+     .exp_outlen = 0,
+     },
+    {.base = {.label = "hex_encode_to_lowercase", .action = case_hex},
+     .func = hex_encode_opt,
+     .input = "\377\376\375\374\373\372",
+     .inlen = sizeof("\377\376\375\374\373\372") - 1,
+     .flags = HEX_ENCODE_FLAG_LOWERCASE,
+     .exp_output = "fffefdfcfbfa",
+     .exp_outlen = sizeof("fffefdfcfbfa") - 1,
+     },
+    {.base = {.label = "hex_decode_from_lowercase", .action = case_hex},
+     .func = hex_decode_opt,
+     .input = "fffefdfcfbfa",
+     .inlen = sizeof("fffefdfcfbfa") - 1,
+     .flags = 0,
+     .exp_output = "\377\376\375\374\373\372",
+     .exp_outlen = sizeof("\377\376\375\374\373\372") - 1,
+     },
+    {.base = {.label = "hex_encode_to_uppercase", .action = case_hex},
+     .func = hex_encode_opt,
+     .input = "\377\376\375\374\373\372",
+     .inlen = sizeof("\377\376\375\374\373\372") - 1,
+     .flags = 0,
+     .exp_output = "FFFEFDFCFBFA",
+     .exp_outlen = sizeof("FFFEFDFCFBFA") - 1,
+     },
+    {.base = {.label = "hex_decode_from_uppercase", .action = case_hex},
+     .func = hex_decode_opt,
+     .input = "FFFEFDFCFBFA",
+     .inlen = sizeof("FFFEFDFCFBFA") - 1,
+     .flags = 0,
+     .exp_output = "\377\376\375\374\373\372",
+     .exp_outlen = sizeof("\377\376\375\374\373\372") - 1,
+     },
+    {0},
+};
+
+PTEST_MAIN(test_cases);
 
 #endif

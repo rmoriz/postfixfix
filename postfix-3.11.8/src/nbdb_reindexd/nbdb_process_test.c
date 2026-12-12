@@ -6,9 +6,9 @@
 /* SYNOPSIS
 /*	./nbdb_process_test
 /* DESCRIPTION
-/*	nbdb_process_test runs and logs each configured test, reports if
-/*	a test is a PASS or FAIL, and returns an exit status of zero if
-/*	all tests are a PASS.
+/*	nbdb_process_test runs each configured test and reports the result
+/*	in TAP through the ptest driver. The exit status is zero if all
+/*	tests pass.
 /* LICENSE
 /* .ad
 /* .fi
@@ -32,11 +32,9 @@
 #include <dict_cdb.h>
 #include <dict_lmdb.h>
 #include <msg.h>
-#include <msg_vstream.h>
 #include <mock_dict.h>
 #include <mock_stat.h>
-#include <stringops.h>
-#include <vstream.h>
+#include <ptest.h>
 #include <vstring.h>
 
  /*
@@ -50,20 +48,17 @@
  /*
   * Testing library.
   */
-#include <mock_spawn_command.h>
-#include <mock_stat.h>
 #include <mock_open_as.h>
+#include <mock_spawn_command.h>
 
  /*
   * Application-specific.
   */
 #include <nbdb_index_as.h>
-#include <nbdb_safe.h>
-#include <nbdb_index_as.h>
 #include <nbdb_process.h>
+#include <nbdb_safe.h>
 
 #define STR(x)	vstring_str(x)
-#define LEN(x)	VSTRING_LEN(x)
 
  /*
   * Scaffolding for static parameter dependencies.
@@ -92,9 +87,8 @@ ALLOWED_PREFIX *parsed_allow_user_pfxs;
   * away from the code that uses it. For readability sake, consider using
   * dedicated test-case functions with test data in local variables.
   */
-typedef struct TEST_CASE {
-    const char *label;
-    int     (*action) (const struct TEST_CASE *);
+typedef struct NBDB_PROCESS_TEST_CASE {
+    PTEST_CASE base;
 
     /*
      * Mock dependencies.
@@ -127,20 +121,16 @@ typedef struct TEST_CASE {
 	const char *allow_root_pfxs;
 	const char *allow_user_pfxs;
     }       params;
-} TEST_CASE;
-
-#define PASS    (0)
-#define FAIL    (1)
+} NBDB_PROCESS_TEST_CASE;
 
 /* test_nbdb_process */
 
-static int test_nbdb_process(const TEST_CASE *tp)
+static int test_nbdb_process(const PTEST_CASE *ptp)
 {
+    const NBDB_PROCESS_TEST_CASE *tp = (const NBDB_PROCESS_TEST_CASE *) ptp;
     MSG_CAPTURE *capture;
-    const char *got_msg;
     int     got_status;
     VSTRING *got_why;
-    int     pass = 1;
 
     nbdb_util_init(tp->params.migr_level);
     setup_mock_cdb("{{x = x}}");
@@ -170,48 +160,33 @@ static int test_nbdb_process(const TEST_CASE *tp)
 	nbdb_process(tp->process.in_new_type, tp->process.in_source_path,
 		     got_why);
     msg_capt_stop(capture);
-    got_msg = msg_capt_expose(capture);
 
-    if (tp->process.want_why == 0 && LEN(got_why) > 0) {
-	msg_warn("got unexpected reason '%s', want (none)", STR(got_why));
-	pass = 0;
-    }
-    if (tp->process.want_msg == 0 && *got_msg != 0) {
-	msg_warn("got unexpected message '%s', want (none)", got_msg);
-	pass = 0;
-    }
-    if (tp->process.want_msg && strstr(got_msg, tp->process.want_msg) == 0) {
-	msg_warn("got unexpected message '%s', want '%s'",
-		 got_msg, tp->process.want_msg);
-	pass = 0;
-    }
-    if (got_status != tp->process.want_status) {
-	msg_warn("got status '%d', want '%d'", got_status,
-		 tp->process.want_status);
-	pass = 0;
-    } else if (got_status != 0
-	       && strstr(STR(got_why), tp->process.want_why) == 0) {
-	msg_warn("got reason '%s', want '%s'", STR(got_why),
-		 tp->process.want_why);
-	pass = 0;
-    }
+    if (tp->process.want_why == 0)
+	PTEST_STR("", STR(got_why));
+    if (tp->process.want_msg == 0)
+	PTEST_MSG_NONE(capture);
+    else
+	PTEST_MSG_SUBSTR(capture, tp->process.want_msg);
+    PTEST_INT(tp->process.want_status, got_status);
+    if (got_status == tp->process.want_status && got_status != 0)
+	PTEST_STR_SUBSTR(STR(got_why), tp->process.want_why);
     vstring_free(got_why);
     msg_capt_free(capture);
     if (nbdb_level >= NBDB_LEV_CODE_REINDEX) {
 	allowed_prefix_free(parsed_allow_root_pfxs);
 	allowed_prefix_free(parsed_allow_user_pfxs);
     }
-    return (pass ? PASS : FAIL);
+    return (0);
 }
 
  /*
   * The list of test cases. If you want to figure out what the tests do, the
   * data below shows their recipe.
   */
-static const TEST_CASE test_cases[] = {
+static const NBDB_PROCESS_TEST_CASE test_cases[] = {
 
-    {.label = "normal_completion",
-	.action = test_nbdb_process,
+    {.base = {.label = "normal_completion",
+	      .action = test_nbdb_process},
 	.mock_stat_source = {
 	    .want_path = "/path/to/file",
 	    .out_errno = 0,
@@ -273,8 +248,8 @@ static const TEST_CASE test_cases[] = {
 	},
     },
 
-    {.label = "respects_migr_level_disable",
-	.action = test_nbdb_process,
+    {.base = {.label = "respects_migr_level_disable",
+	      .action = test_nbdb_process},
 	.params = {
 	    .migr_level = "disable",
 	},
@@ -284,8 +259,8 @@ static const TEST_CASE test_cases[] = {
 	},
     },
 
-    {.label = "propagates_nbdb_index_as_error",
-	.action = test_nbdb_process,
+    {.base = {.label = "propagates_nbdb_index_as_error",
+	      .action = test_nbdb_process},
 	.mock_stat_source = {
 	    .want_path = "/path/to/file",
 	    .out_errno = 0,
@@ -346,8 +321,8 @@ static const TEST_CASE test_cases[] = {
 	},
     },
 
-    {.label = "propagates_nbdb_safe_to_index_error",
-	.action = test_nbdb_process,
+    {.base = {.label = "propagates_nbdb_safe_to_index_error",
+	      .action = test_nbdb_process},
 	.mock_stat_source = {
 	    .want_path = "/path/to/file",
 	    .out_errno = 0,
@@ -397,8 +372,8 @@ static const TEST_CASE test_cases[] = {
 	},
     },
 
-    {.label = "propagates_nbdb_sniffer_error",
-	.action = test_nbdb_process,
+    {.base = {.label = "propagates_nbdb_sniffer_error",
+	      .action = test_nbdb_process},
 	.mock_stat_source = {
 	    .want_path = "/path/to/file",
 	    .out_errno = 0,
@@ -452,8 +427,8 @@ static const TEST_CASE test_cases[] = {
      * Pathname prefix safety is enforced by nbdb_safe_to_index_as_xxx but it
      * is important enough to have its own end-to-end test.
      */
-    {.label = "respects_allow_root_prefix",
-	.action = test_nbdb_process,
+    {.base = {.label = "respects_allow_root_prefix",
+	      .action = test_nbdb_process},
 	.mock_stat_source = {
 	    .want_path = "/path/to/file",
 	    .out_errno = 0,
@@ -509,8 +484,8 @@ static const TEST_CASE test_cases[] = {
 	},
     },
 
-    {.label = "normal_completion_non_root_case",
-	.action = test_nbdb_process,
+    {.base = {.label = "normal_completion_non_root_case",
+	      .action = test_nbdb_process},
 	.mock_stat_source = {
 	    .want_path = "/path/to/file",
 	    .out_errno = 0,
@@ -572,8 +547,8 @@ static const TEST_CASE test_cases[] = {
 	},
     },
 
-    {.label = "respects_allow_user_prefix",
-	.action = test_nbdb_process,
+    {.base = {.label = "respects_allow_user_prefix",
+	      .action = test_nbdb_process},
 	.mock_stat_source = {
 	    .want_path = "/path/to/file",
 	    .out_errno = 0,
@@ -626,27 +601,4 @@ static const TEST_CASE test_cases[] = {
     {0},
 };
 
-int     main(int argc, char **argv)
-{
-    const TEST_CASE *tp;
-    int     pass = 0;
-    int     fail = 0;
-
-    msg_vstream_init(sane_basename((VSTRING *) 0, argv[0]), VSTREAM_ERR);
-
-    for (tp = test_cases; tp->label != 0; tp++) {
-	int     test_failed;
-
-	msg_info("RUN  %s", tp->label);
-	test_failed = tp->action(tp);
-	if (test_failed) {
-	    msg_info("FAIL %s", tp->label);
-	    fail++;
-	} else {
-	    msg_info("PASS %s", tp->label);
-	    pass++;
-	}
-    }
-    msg_info("PASS=%d FAIL=%d", pass, fail);
-    exit(fail != 0);
-}
+PTEST_MAIN(test_cases);

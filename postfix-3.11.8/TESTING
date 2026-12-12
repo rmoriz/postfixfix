@@ -1,17 +1,37 @@
 Testing is a work in progress.
 
-- As of Postfix 3.11 most new code is covered by tests.
+The entry point is "make check", which runs every test target listed in
+tests/manifest.tsv and reports a summary.  See tests/README.md.
 
-- Many Postfix tests require building with shared=yes and dynamicmaps=no.
-The shared=yes is needed so that test code can overrride internal
-dependencies with mocks; the dynamicmaps=no is needed until there
-is an easy way way to tell dynamicmaps support to not use the system
-dynamicmaps.cf file.
+- Tests need a full build first.  "make tests" alone is not enough on a clean
+  tree: some directories need binaries that are built later in $(DIRS).
+  "make check" does its own build pre-flight ("make" and "make update").
 
-- Historically, many tests in src/util, src/dns, and src/smtpd
-are non-hermetic: they have dependencies on DNS or on local system
-configuration.
+- The recommended configuration is "make makefiles shared=yes dynamicmaps=no".
+  src/testing/libtesting.a works by symbol interposition, so the mock-based
+  tests cannot link into a static build; under a static build they report
+  "SKIP: requires shared" instead of a link error.
 
-- The PTEST test framework needs to be integrated; this fixed many many
-non-hermetic tests in src/util and src/dns. That development stalled
-after postfix-3.8-20220816-nonprod.
+- Some tests are already broken or are not hermetic (live DNS, glibc golden
+  files, optional database backends).  They are listed in
+  tests/known-issues.tsv with a dated reason and are reported as "# TODO".
+  A listed test that starts passing is reported as XPASS; "make check" with
+  STRICT=1 (or tests/run --strict-xpass) makes that fatal, so the list cannot
+  rot.  An unlisted failure is a real failure.
+
+- Historically, many tests in src/util, src/dns, and src/smtpd were
+  non-hermetic: they depend on DNS or on local system configuration.  Targets
+  that need live DNS are marked "requires network" and only run with
+  tests/run --network.
+
+- New C unit tests should use src/testing/ptest.h instead of a private driver:
+  assertions report file:line and want/got, each case runs in a forked child,
+  and the output is TAP.
+
+- To measure C coverage of the suite, run "make coverage".  It builds a
+  copy of the tree with clang's source-based instrumentation, runs the same
+  suite, and writes tests/results/coverage/report.txt and lcov.info.  It
+  measures the C code the tests execute, not the Makefile recipes.
+
+- To regenerate expected golden output after an intentional change:
+  tests/run --bless --filter '<dir>/*', then review the .ref diff.

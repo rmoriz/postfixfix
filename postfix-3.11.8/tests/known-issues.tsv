@@ -1,0 +1,79 @@
+# pattern	platform	config	reason	ref
+src/bounce/2template_test	darwin	any	environment: this machine has postfix and _postfix with the same uid, so mail_owner is rejected (measured 2026-12-12, see tests/KNOWN-ISSUES.md)	#env-darwin
+src/bounce/no-message-id_test	darwin	any	environment: this machine has postfix and _postfix with the same uid, so mail_owner is rejected (measured 2026-12-12, see tests/KNOWN-ISSUES.md)	#env-darwin
+src/bounce/obs_template_test	darwin	any	environment: this machine has postfix and _postfix with the same uid, so mail_owner is rejected (measured 2026-12-12, see tests/KNOWN-ISSUES.md)	#env-darwin
+src/bounce/template_test	darwin	any	environment: this machine has postfix and _postfix with the same uid, so mail_owner is rejected (measured 2026-12-12, see tests/KNOWN-ISSUES.md)	#env-darwin
+src/bounce/with-message-id_test	darwin	any	environment: this machine has postfix and _postfix with the same uid, so mail_owner is rejected (measured 2026-12-12, see tests/KNOWN-ISSUES.md)	#env-darwin
+src/dns/dns_rr_eq_sa_test	darwin	any	golden output differs on macOS (glibc expectations) (measured 2026-12-12, see tests/KNOWN-ISSUES.md)	#golden-darwin
+src/dns/dns_sa_to_rr_test	darwin	any	golden output differs on macOS (glibc expectations) (measured 2026-12-12, see tests/KNOWN-ISSUES.md)	#golden-darwin
+src/global/fold_addr_test	darwin	any	golden output differs on macOS (glibc expectations) (measured 2026-12-12, see tests/KNOWN-ISSUES.md)	#golden-darwin
+src/global/mail_addr_crunch_test	darwin	shared	test binary aborts on macOS (measured 2026-12-12, see tests/KNOWN-ISSUES.md)	#crash-darwin
+src/global/mail_addr_find_test	darwin	any	test binary segfaults on macOS (measured 2026-12-12, see tests/KNOWN-ISSUES.md)	#crash-darwin
+src/global/mail_addr_map_test	darwin	any	test binary segfaults on macOS (measured 2026-12-12, see tests/KNOWN-ISSUES.md)	#crash-darwin
+src/global/maps_test	darwin	shared	test binary aborts on macOS (measured 2026-12-12, see tests/KNOWN-ISSUES.md)	#crash-darwin
+src/global/namadr_list_test	darwin	shared	test binary aborts on macOS (measured 2026-12-12, see tests/KNOWN-ISSUES.md)	#crash-darwin
+src/global/resolve_local_test	darwin	shared	test binary aborts on macOS (measured 2026-12-12, see tests/KNOWN-ISSUES.md)	#crash-darwin
+src/global/test_dict_sqlite	darwin	any	test fails on macOS (measured 2026-12-12, see tests/KNOWN-ISSUES.md)	#red-darwin
+src/global/test_nbdb_surrogate	darwin	any	test fails on macOS (measured 2026-12-12, see tests/KNOWN-ISSUES.md)	#red-darwin
+src/global/test_pol_stats	darwin	any	test fails on macOS (measured 2026-12-12, see tests/KNOWN-ISSUES.md)	#red-darwin
+src/postalias/fail_test	darwin	any	test binary aborts on macOS (measured 2026-12-12, see tests/KNOWN-ISSUES.md)	#crash-darwin
+src/postalias/mode_conflict_test	darwin	shared	test binary aborts on macOS (measured 2026-12-12, see tests/KNOWN-ISSUES.md)	#crash-darwin
+src/postalias/test1	darwin	any	environment: this machine has postfix and _postfix with the same uid, so mail_owner is rejected (measured 2026-12-12, see tests/KNOWN-ISSUES.md)	#env-darwin
+src/postalias/test2	darwin	any	environment: this machine has postfix and _postfix with the same uid, so mail_owner is rejected (measured 2026-12-12, see tests/KNOWN-ISSUES.md)	#env-darwin
+src/postcat/b_test	darwin	shared	test binary aborts on macOS (measured 2026-12-12, see tests/KNOWN-ISSUES.md)	#crash-darwin
+src/postcat/bh_test	darwin	shared	test binary aborts on macOS (measured 2026-12-12, see tests/KNOWN-ISSUES.md)	#crash-darwin
+src/postcat/default_test	darwin	shared	test binary aborts on macOS (measured 2026-12-12, see tests/KNOWN-ISSUES.md)	#crash-darwin
+src/postcat/e_test	darwin	shared	test binary aborts on macOS (measured 2026-12-12, see tests/KNOWN-ISSUES.md)	#crash-darwin
+src/postcat/eb_test	darwin	shared	test binary aborts on macOS (measured 2026-12-12, see tests/KNOWN-ISSUES.md)	#crash-darwin
+src/postcat/ebh_test	darwin	shared	test binary aborts on macOS (measured 2026-12-12, see tests/KNOWN-ISSUES.md)	#crash-darwin
+src/postcat/eh_test	darwin	shared	test binary aborts on macOS (measured 2026-12-12, see tests/KNOWN-ISSUES.md)	#crash-darwin
+src/postcat/h_test	darwin	shared	test binary aborts on macOS (measured 2026-12-12, see tests/KNOWN-ISSUES.md)	#crash-darwin
+src/postmap/fail_test	darwin	any	test binary aborts on macOS (measured 2026-12-12, see tests/KNOWN-ISSUES.md)	#crash-darwin
+src/postmap/file_test	darwin	any	test fails on macOS (measured 2026-12-12, see tests/KNOWN-ISSUES.md)	#red-darwin
+src/postmap/lmdb_abb_test	darwin	any	environment: this machine has postfix and _postfix with the same uid, so mail_owner is rejected (measured 2026-12-12, see tests/KNOWN-ISSUES.md)	#env-darwin
+src/postmap/mode_conflict_test	darwin	shared	test binary aborts on macOS (measured 2026-12-12, see tests/KNOWN-ISSUES.md)	#crash-darwin
+src/postmap/quote_test	darwin	any	test fails on macOS (measured 2026-12-12, see tests/KNOWN-ISSUES.md)	#red-darwin
+src/postmap/test1	darwin	any	environment: this machine has postfix and _postfix with the same uid, so mail_owner is rejected (measured 2026-12-12, see tests/KNOWN-ISSUES.md)	#env-darwin
+src/postmap/test2	darwin	any	environment: this machine has postfix and _postfix with the same uid, so mail_owner is rejected (measured 2026-12-12, see tests/KNOWN-ISSUES.md)	#env-darwin
+src/postmulti/config_dir_test	darwin	any	environment: this machine has postfix and _postfix with the same uid, so mail_owner is rejected (measured 2026-12-12, see tests/KNOWN-ISSUES.md)	#env-darwin
+src/postmulti/json_single_test	darwin	any	environment: this machine has postfix and _postfix with the same uid, so mail_owner is rejected (measured 2026-12-12, see tests/KNOWN-ISSUES.md)	#env-darwin
+src/postmulti/single_test	darwin	any	environment: this machine has postfix and _postfix with the same uid, so mail_owner is rejected (measured 2026-12-12, see tests/KNOWN-ISSUES.md)	#env-darwin
+src/proxymap/file_name_works	darwin	any	environment: this machine has postfix and _postfix with the same uid, so mail_owner is rejected (measured 2026-12-12, see tests/KNOWN-ISSUES.md)	#env-darwin
+src/proxymap/ignores_non_dictionary_form	darwin	any	environment: this machine has postfix and _postfix with the same uid, so mail_owner is rejected (measured 2026-12-12, see tests/KNOWN-ISSUES.md)	#env-darwin
+src/proxymap/proxy_read_map_works_for_both	darwin	any	environment: this machine has postfix and _postfix with the same uid, so mail_owner is rejected (measured 2026-12-12, see tests/KNOWN-ISSUES.md)	#env-darwin
+src/proxymap/proxy_read_map_works_for_proxied	darwin	any	environment: this machine has postfix and _postfix with the same uid, so mail_owner is rejected (measured 2026-12-12, see tests/KNOWN-ISSUES.md)	#env-darwin
+src/proxymap/proxy_write_works	darwin	any	environment: this machine has postfix and _postfix with the same uid, so mail_owner is rejected (measured 2026-12-12, see tests/KNOWN-ISSUES.md)	#env-darwin
+src/proxymap/smtpd_restriction_classes_works	darwin	any	environment: this machine has postfix and _postfix with the same uid, so mail_owner is rejected (measured 2026-12-12, see tests/KNOWN-ISSUES.md)	#env-darwin
+src/smtp/smtp_map11_test	darwin	any	test binary segfaults on macOS (measured 2026-12-12, see tests/KNOWN-ISSUES.md)	#crash-darwin
+src/smtp/test_smtp_reqtls_policy	darwin	any	test fails on macOS (measured 2026-12-12, see tests/KNOWN-ISSUES.md)	#red-darwin
+src/smtp/test_smtp_tls_policy	darwin	any	test fails on macOS (measured 2026-12-12, see tests/KNOWN-ISSUES.md)	#red-darwin
+src/smtpd/smtpd_error_test	darwin	any	golden output differs on macOS (glibc expectations) (measured 2026-12-12, see tests/KNOWN-ISSUES.md)	#golden-darwin
+src/smtpd/test_smtpd_peer	darwin	any	test fails on macOS (measured 2026-12-12, see tests/KNOWN-ISSUES.md)	#red-darwin
+src/tls/tls_certkey_tests	darwin	any	test fails on macOS (measured 2026-12-12, see tests/KNOWN-ISSUES.md)	#red-darwin
+src/tls/tls_dane_tests	darwin	any	test fails on macOS (measured 2026-12-12, see tests/KNOWN-ISSUES.md)	#red-darwin
+src/trivial-rewrite/transport_test	darwin	any	test fails on macOS (measured 2026-12-12, see tests/KNOWN-ISSUES.md)	#red-darwin
+src/util/casefold_test	darwin	any	golden output differs on macOS (glibc expectations) (measured 2026-12-12, see tests/KNOWN-ISSUES.md)	#golden-darwin
+src/util/dict_debug_test	darwin	shared	test binary aborts on macOS (measured 2026-12-12, see tests/KNOWN-ISSUES.md)	#crash-darwin
+src/util/dict_thash_test	darwin	any	golden output differs on macOS (glibc expectations) (measured 2026-12-12, see tests/KNOWN-ISSUES.md)	#golden-darwin
+src/util/dict_utf8_test	darwin	shared	test binary aborts on macOS (measured 2026-12-12, see tests/KNOWN-ISSUES.md)	#crash-darwin
+src/util/midna_domain_test	darwin	any	test fails on macOS (measured 2026-12-12, see tests/KNOWN-ISSUES.md)	#red-darwin
+src/util/strcasecmp_utf8_test	darwin	any	golden output differs on macOS (glibc expectations) (measured 2026-12-12, see tests/KNOWN-ISSUES.md)	#golden-darwin
+src/util/test_ossl_digest	darwin	any	test fails on macOS (measured 2026-12-12, see tests/KNOWN-ISSUES.md)	#red-darwin
+src/util/timecmp_test	darwin	any	test binary aborts on macOS (measured 2026-12-12, see tests/KNOWN-ISSUES.md)	#crash-darwin
+src/util/unescape_test	darwin	any	golden output differs on macOS (glibc expectations) (measured 2026-12-12, see tests/KNOWN-ISSUES.md)	#golden-darwin
+src/global/mail_addr_crunch_test	linux	any	golden output differs on Linux (glibc expectations) (measured 2026-12-12, see tests/KNOWN-ISSUES.md)	#golden-linux
+src/global/test_dict_sqlite	linux	any	test fails on Linux (measured 2026-12-12, see tests/KNOWN-ISSUES.md)	#red-linux
+src/global/test_nbdb_surrogate	linux	static	test fails on Linux (measured 2026-12-12, see tests/KNOWN-ISSUES.md)	#red-linux
+src/global/test_pol_stats	linux	any	test fails on Linux (measured 2026-12-12, see tests/KNOWN-ISSUES.md)	#red-linux
+src/postmap/lmdb_abb_test	linux	any	golden output differs on Linux (glibc expectations) (measured 2026-12-12, see tests/KNOWN-ISSUES.md)	#golden-linux
+src/proxymap/file_name_works	linux	any	golden output differs on Linux (glibc expectations) (measured 2026-12-12, see tests/KNOWN-ISSUES.md)	#golden-linux
+src/proxymap/ignores_non_dictionary_form	linux	any	golden output differs on Linux (glibc expectations) (measured 2026-12-12, see tests/KNOWN-ISSUES.md)	#golden-linux
+src/proxymap/proxy_read_map_works_for_both	linux	any	golden output differs on Linux (glibc expectations) (measured 2026-12-12, see tests/KNOWN-ISSUES.md)	#golden-linux
+src/proxymap/proxy_read_map_works_for_proxied	linux	any	golden output differs on Linux (glibc expectations) (measured 2026-12-12, see tests/KNOWN-ISSUES.md)	#golden-linux
+src/proxymap/proxy_write_works	linux	any	golden output differs on Linux (glibc expectations) (measured 2026-12-12, see tests/KNOWN-ISSUES.md)	#golden-linux
+src/proxymap/smtpd_restriction_classes_works	linux	any	golden output differs on Linux (glibc expectations) (measured 2026-12-12, see tests/KNOWN-ISSUES.md)	#golden-linux
+src/smtp/test_smtp_tls_policy	linux	any	test fails on Linux (measured 2026-12-12, see tests/KNOWN-ISSUES.md)	#red-linux
+src/smtpd/smtpd_error_test	linux	any	golden output differs on Linux (glibc expectations) (measured 2026-12-12, see tests/KNOWN-ISSUES.md)	#golden-linux
+src/tls/tls_certkey_tests	linux	any	test fails on Linux (measured 2026-12-12, see tests/KNOWN-ISSUES.md)	#red-linux
+src/tls/tls_dane_tests	linux	any	test fails on Linux (measured 2026-12-12, see tests/KNOWN-ISSUES.md)	#red-linux
+src/util/test_ossl_digest	linux	any	test fails on Linux (measured 2026-12-12, see tests/KNOWN-ISSUES.md)	#red-linux

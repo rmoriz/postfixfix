@@ -1,0 +1,49 @@
+#!/bin/sh
+#
+# Bless shim for diff.  tests/run puts this directory first on PATH only for a
+# --bless run, and only when the caller asked for specific targets.
+#
+# With PTEST_BLESS set and a *.ref expectation among the operands, copy the
+# actual output over the expectation and succeed.  Every other invocation --
+# including "diff - tmp" / "diff ref -", where the expectation is a pipeline
+# rather than a filename, and the "cmp -s lib ../lib/libx" lines in update: --
+# runs the real binary unchanged.
+#
+me=`basename "$0"`
+real=/usr/bin/$me
+[ -x "$real" ] || real=`command -v "$me"`
+
+if [ -z "${PTEST_BLESS:-}" ]; then
+    exec "$real" "$@"
+fi
+
+ref=""
+other=""
+stdin=0
+for arg in "$@"; do
+    case "$arg" in
+	-) stdin=1 ;;
+	-*) ;;
+	*.ref) ref=$arg ;;
+	*) other=$arg ;;
+    esac
+done
+
+if [ "$stdin" = 1 ] || [ -z "$ref" ] || [ -z "$other" ]; then
+    echo "cannot bless: expectation is not a file argument" >&2
+    exec "$real" "$@"
+fi
+if [ ! -f "$other" ] || [ ! -f "$ref" ]; then
+    exec "$real" "$@"
+fi
+case "$ref" in
+    *..*|*/../*) echo "cannot bless: refusing path outside the tree: $ref" >&2
+	exec "$real" "$@" ;;
+esac
+
+cp "$other" "$ref.tmp.$$" && mv "$ref.tmp.$$" "$ref" || {
+    echo "cannot bless: rewrite of $ref failed" >&2
+    exit 2
+}
+echo "BLESS $ref" >&2
+exit 0

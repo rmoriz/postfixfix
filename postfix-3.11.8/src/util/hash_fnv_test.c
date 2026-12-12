@@ -1,3 +1,23 @@
+/*++
+/* NAME
+/*	hash_fnv_test 1t
+/* SUMMARY
+/*	hash_fnv() unit test
+/* SYNOPSIS
+/*	hash_fnv_test [--list] [--filter REGEX]
+/* DESCRIPTION
+/*	Verifies the known hash values for a fixed set of strings, and that
+/*	hash_fnvz() is hash_fnv() with strlen().  The hash is unseeded, so the
+/*	values are reproducible.
+/* LICENSE
+/* .ad
+/* .fi
+/*	The Secure Mailer license must be distributed with this software.
+/* AUTHOR(S)
+/*	Wietse Venema
+/*	porcupine.org
+/*--*/
+
  /*
   * System library.
   */
@@ -8,107 +28,84 @@
  /*
   * Utility library.
   */
-#include <msg.h>
-#include <msg_vstream.h>
-#include <stringops.h>
 #include <hash_fnv.h>
+#include <msg.h>
+#include <ptest.h>
 
-int     main(int srgc, char **argv)
+ /*
+  * Per-case data: one known (string, hash) pair.
+  */
+typedef struct {
+    PTEST_CASE base;
+    const char *str;
+    HASH_FNV_T want;
+} HASH_CASE;
+
+/* setup - force an unseeded hash, so the expected values are reproducible */
+
+static void setup_unseeded(void)
 {
-    int     pass = 0;
-    int     fail = 0;
-
-    msg_vstream_init(sane_basename((VSTRING *) 0, argv[0]), VSTREAM_ERR);
-
-    /*
-     * Sanity check.
-     */
-#ifdef STRICT_FNV1A
-    msg_fatal("This test requires no STRICT_FNV1A");
-#endif
-
-    /*
-     * Force unseeded hash, to make tests predictable.
-     */
     if (putenv("NORANDOMIZE=") != 0)
 	msg_fatal("putenv(\"NORANDOMIZE=\"): %m");
-
-    /*
-     * Test: hashing produces the expected results.
-     */
-    {
-	struct testcase {
-	    HASH_FNV_T hval;
-	    const char *str;
-	};
-	static struct testcase testcases[] =
-	{
-#ifdef USE_FNV_32BIT
-	    0x1c00fc06UL, "overdeeply",
-	    0x1c00fc06UL, "undescript",
-	    0x1e1e52a4UL, "fanfold",
-	    0x1e1e52a4UL, "phrensied",
-#else
-	    0xda19999ec0bda706ULL, "overdeeply",
-	    0xd7b9e43f26396a66ULL, "undescript",
-	    0xa50c585d385a2604ULL, "fanfold",
-	    0x1ec3ef9bb2b734a4ULL, "phrensied",
-#endif
-	    0,
-	};
-	struct testcase *tp;
-	HASH_FNV_T hval;
-	int     test_failed;
-
-	for (tp = testcases; tp->str; tp++) {
-	    test_failed = 0;
-	    msg_info("RUN  hash_fnvz(\"%s\")", tp->str);
-	    if ((hval = hash_fnvz(tp->str)) != tp->hval) {
-		msg_warn("hash_fnv(\"%s\") want %lu, got: %lu",
-			 tp->str, (unsigned long) tp->hval,
-			 (unsigned long) hval);
-		test_failed = 1;
-	    }
-	    if (test_failed) {
-		fail += 1;
-		msg_info("FAIL hash_fnvz(\"%s\")", tp->str);
-	    } else {
-		pass += 1;
-		msg_info("PASS hash_fnvz(\"%s\")", tp->str);
-	    }
-	}
-    }
-
-    /*
-     * Test: hash_fnvz(s) is equivalent to hash_fnv(s, strlen(s)). No need to
-     * verify the actual result; we already did that above.
-     */
-    {
-	const char *strval = "foobar";
-	HASH_FNV_T h1;
-	HASH_FNV_T h2;
-
-	msg_info("RUN hash_fnvz(\"%s\") == hash_fnv(\"%s\", %ld)",
-		 strval, strval, (long) strlen(strval));
-
-	h1 = hash_fnv(strval, strlen(strval));
-	h2 = hash_fnvz(strval);
-
-	if (h1 == h2) {
-	    pass += 1;
-	    msg_info("PASS: hash_fnvz(\"%s\") == hash_fnv(\"%s\", %ld)",
-		     strval, strval, (long) strlen(strval));
-	} else {
-	    fail += 1;
-	    msg_info("FAIL: hash_fnvz(\"%s\") == hash_fnv(\"%s\", %ld)",
-		     strval, strval, (long) strlen(strval));
-	}
-    }
-
-
-    /*
-     * Wrap up.
-     */
-    msg_info("PASS=%d FAIL=%d", pass, fail);
-    return (fail != 0);
 }
+
+static int case_known_value(const PTEST_CASE *tp)
+{
+    const HASH_CASE *cp = (const HASH_CASE *) tp;
+
+    PTEST_UINT(cp->want, hash_fnvz(cp->str));
+    return (0);
+}
+
+static int case_fnvz_is_fnv(const PTEST_CASE *tp)
+{
+    const char *strval = "foobar";
+
+    PTEST_UINT(hash_fnv(strval, strlen(strval)), hash_fnvz(strval));
+    return (0);
+}
+
+static int case_no_strict_fnv1a(const PTEST_CASE *tp)
+{
+#ifdef STRICT_FNV1A
+    PTEST_FAIL("this test requires no STRICT_FNV1A");
+#endif
+    PTEST_INT(1, 1);
+    return (0);
+}
+
+static const HASH_CASE test_cases[] = {
+#ifdef USE_FNV_32BIT
+    {.base = {.label = "hash_fnvz(overdeeply)",
+	      .action = case_known_value, .setup = setup_unseeded},
+     .str = "overdeeply", .want = 0x1c00fc06UL},
+    {.base = {.label = "hash_fnvz(undescript)",
+	      .action = case_known_value, .setup = setup_unseeded},
+     .str = "undescript", .want = 0x1c00fc06UL},
+    {.base = {.label = "hash_fnvz(fanfold)",
+	      .action = case_known_value, .setup = setup_unseeded},
+     .str = "fanfold", .want = 0x1e1e52a4UL},
+    {.base = {.label = "hash_fnvz(phrensied)",
+	      .action = case_known_value, .setup = setup_unseeded},
+     .str = "phrensied", .want = 0x1e1e52a4UL},
+#else
+    {.base = {.label = "hash_fnvz(overdeeply)",
+	      .action = case_known_value, .setup = setup_unseeded},
+     .str = "overdeeply", .want = 0xda19999ec0bda706ULL},
+    {.base = {.label = "hash_fnvz(undescript)",
+	      .action = case_known_value, .setup = setup_unseeded},
+     .str = "undescript", .want = 0xd7b9e43f26396a66ULL},
+    {.base = {.label = "hash_fnvz(fanfold)",
+	      .action = case_known_value, .setup = setup_unseeded},
+     .str = "fanfold", .want = 0xa50c585d385a2604ULL},
+    {.base = {.label = "hash_fnvz(phrensied)",
+	      .action = case_known_value, .setup = setup_unseeded},
+     .str = "phrensied", .want = 0x1ec3ef9bb2b734a4ULL},
+#endif
+    {.base = {.label = "hash_fnvz(foobar) == hash_fnv(foobar, 6)",
+	      .action = case_fnvz_is_fnv, .setup = setup_unseeded}},
+    {.base = {.label = "no_strict_fnv1a", .action = case_no_strict_fnv1a}},
+    {.base = {0}},
+};
+
+PTEST_MAIN(test_cases);

@@ -1,0 +1,183 @@
+name: tests
+
+# Pinned images, not -latest: the committed baseline in
+# postfix-3.11.8/tests/known-issues.tsv is measured on these exact libc and
+# package versions, so a runner upgrade cannot silently change the verdict.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+defaults:
+  run:
+    working-directory: postfix-3.11.8
+
+jobs:
+  check:
+    name: check (${{ matrix.os }}, ${{ matrix.config }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            config: shared
+          - os: ubuntu-24.04
+            config: static
+          # macOS is measured locally, not here: this private repository has no
+          # hosted macOS runner (macos-14-arm64-us-xl is rejected), and the
+          # committed darwin rows in tests/known-issues.tsv come from that
+          # local measurement.  Add a leg if a self-hosted runner exists.
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install build dependencies (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential m4 libpcre2-dev libssl-dev libdb-dev \
+            libnsl-dev libsasl2-dev libsqlite3-dev liblmdb-dev bzip2 perl
+
+      - name: Configure
+        run: |
+          # The generated top-level Makefile is not tracked, so bootstrap it.
+          make -f Makefile.in Makefiles
+          if [ '${{ matrix.config }}' = shared ]; then
+            make makefiles shared=yes dynamicmaps=no
+          else
+            make makefiles
+          fi
+
+      - name: Provision the test host
+        if: runner.os == 'Linux'
+        run: |
+          # Several tests run installed-style binaries (postcat, postconf) that
+          # read /etc/postfix/main.cf, so they need a config and the accounts it
+          # names.  Without this, ~60 targets fail for an environment reason.
+          sudo useradd -r -M postfix 2>/dev/null || true
+          sudo groupadd -r postdrop 2>/dev/null || true
+          sudo mkdir -p /etc/postfix
+          printf 'mail_owner = postfix\nsetgid_group = postdrop\nmyhostname = test.example\n' \
+            | sudo tee /etc/postfix/main.cf >/dev/null
+          sudo chmod 644 /etc/postfix/main.cf
+
+      - name: Build
+        run: make -j"$(getconf _NPROCESSORS_ONLN)"
+
+      - name: Manifest is up to date
+        if: runner.os == 'Linux'
+        run: ./tests/mkmanifest --check
+
+      - name: Check
+        run: make check JOBS="$(getconf _NPROCESSORS_ONLN)"
+
+      - name: Upload results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: results-${{ matrix.os }}-${{ matrix.config }}
+          path: postfix-3.11.8/tests/results/
+          if-no-files-found: ignore
+
+  shipping-build:
+    name: shipping build (shared, dynamicmaps)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential m4 libpcre2-dev libssl-dev libdb-dev \
+            libnsl-dev libsasl2-dev libsqlite3-dev liblmdb-dev bzip2 perl
+      - name: Configure and build
+        run: |
+          make -f Makefile.in Makefiles
+          make makefiles shared=yes dynamicmaps=yes
+          make -j"$(getconf _NPROCESSORS_ONLN)"
+
+  coverage:
+    name: coverage
+    # Instrumented build plus a full suite run.  Cheap enough to run on pull
+    # requests; a red suite is reported but does not fail this job, because
+    # instrumentation changes timing-sensitive behaviour and a failing test
+    # still exercises code.
+    if: github.event_name == 'workflow_dispatch' || github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref == 'refs/heads/main')
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential m4 libpcre2-dev libssl-dev libdb-dev \
+            libnsl-dev libsasl2-dev libsqlite3-dev liblmdb-dev bzip2 perl \
+            clang llvm
+      - name: Provision the test host
+        if: runner.os == 'Linux'
+        run: |
+          # Several tests run installed-style binaries (postcat, postconf) that
+          # read /etc/postfix/main.cf, so they need a config and the accounts it
+          # names.  Without this, ~60 targets fail for an environment reason.
+          sudo useradd -r -M postfix 2>/dev/null || true
+          sudo groupadd -r postdrop 2>/dev/null || true
+          sudo mkdir -p /etc/postfix
+          printf 'mail_owner = postfix\nsetgid_group = postdrop\nmyhostname = test.example\n' \
+            | sudo tee /etc/postfix/main.cf >/dev/null
+          sudo chmod 644 /etc/postfix/main.cf
+
+      - name: Measure
+        run: ./tests/coverage -j"$(getconf _NPROCESSORS_ONLN)"
+      - name: Upload coverage
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage
+          path: |
+            postfix-3.11.8/tests/results/coverage/report.txt
+            postfix-3.11.8/tests/results/coverage/lcov.info
+            postfix-3.11.8/tests/results/coverage/summary.txt
+          if-no-files-found: warn
+
+  baseline:
+    name: baseline producer (manual)
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential m4 libpcre2-dev libssl-dev libdb-dev \
+            libnsl-dev libsasl2-dev libsqlite3-dev liblmdb-dev bzip2 perl
+      - name: Configure and build
+        run: |
+          make -f Makefile.in Makefiles
+          make makefiles shared=yes dynamicmaps=no
+          make -j"$(getconf _NPROCESSORS_ONLN)"
+      - name: Provision the test host
+        if: runner.os == 'Linux'
+        run: |
+          # Several tests run installed-style binaries (postcat, postconf) that
+          # read /etc/postfix/main.cf, so they need a config and the accounts it
+          # names.  Without this, ~60 targets fail for an environment reason.
+          sudo useradd -r -M postfix 2>/dev/null || true
+          sudo groupadd -r postdrop 2>/dev/null || true
+          sudo mkdir -p /etc/postfix
+          printf 'mail_owner = postfix\nsetgid_group = postdrop\nmyhostname = test.example\n' \
+            | sudo tee /etc/postfix/main.cf >/dev/null
+          sudo chmod 644 /etc/postfix/main.cf
+
+      - name: Emit known-issues rows
+        run: |
+          {
+            echo '### Linux / shared baseline rows'
+            echo '```'
+            ./tests/run -j"$(getconf _NPROCESSORS_ONLN)" --emit-baseline \
+              | sed 's/^\([^\t]*\)\tany\t/\1\tlinux\t/'
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
