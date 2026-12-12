@@ -245,6 +245,11 @@ sub run_target {
 	$ENV{PATH} = "$BLESSDIR:$ENV{PATH}" if $OPT{bless};
 	$ENV{PTEST_BLESS} = 1 if $OPT{bless};
 	$ENV{NORANDOMIZE} = 1;
+	# Many golden files render queue-file timestamps in local time, and the
+	# .ref files were produced in EST5EDT.  Pin it so the verdict does not
+	# depend on the developer's or the runner's timezone; regenerate the
+	# expectations with TEST_TZ if that ever changes.
+	$ENV{TZ} = defined($ENV{TEST_TZ}) ? $ENV{TEST_TZ} : 'EST5EDT';
 	# Some recipes run a shared-library binary without $(SHLIB_ENV).  Supply
 	# the same search path the Makefiles would, so the test measures the code
 	# instead of the loader.
